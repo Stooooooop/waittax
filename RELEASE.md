@@ -7,3 +7,10 @@ Spot repeated checks in a Codex or Claude Code session, inspect associated token
 - **SHA256SUMS.txt** — checksums for those three files.
 
 Please keep raw session logs private. [Detection rules and limits](https://github.com/Stooooooop/waittax#what-counts) · [中文使用说明](https://github.com/Stooooooop/waittax/blob/main/README.zh-CN.md)
+
+### Changes in 1.0.1
+
+- Keep responses that also use built-in tools such as web search out of polling totals. Stop a sequence at a session change or a termination request.
+- Preserve partial Claude Code usage updates and merge matching Codex usage records when one omits the cache count.
+- Disable report export while loading a file and after an import fails. Select a tab or open another log to resume.
+- Mark CLI demo reports as synthetic in both Markdown and JSON.

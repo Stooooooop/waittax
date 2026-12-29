@@ -40,17 +40,24 @@ function temp(t) {
   return dir;
 }
 
-test('bundled CLI documents usage and runs both demos', () => {
+test('bundled CLI documents usage and labels both demos as synthetic', () => {
   assert.match(run(['--help']), /--fail-on-loop/);
-  assert.match(run(['--demo']), /# WaitTax · Codex/);
-  const demo = JSON.parse(run(['--demo-claude', '--fail-on-loop', '--json'], '', 3));
-  assert.equal(demo.source, 'claude');
-  assert.ok(demo.repeated > 0);
-  assert.equal(demo.timeline, undefined);
+  for (const [flag, source] of [['--demo','codex'], ['--demo-claude','claude']]) {
+    const markdown = run([flag]);
+    assert.match(markdown, /^\*\*Synthetic demo\./);
+    assert.match(markdown, /# WaitTax · (Codex|Claude Code)/);
+    const demo = JSON.parse(run([flag, '--fail-on-loop', '--json'], '', 3));
+    assert.equal(demo.source, source);
+    assert.equal(demo.synthetic, true);
+    assert.ok(demo.repeated > 0);
+    assert.equal(demo.timeline, undefined);
+  }
 });
 
 test('stdin, configurable thresholds, and CI exit code preserve anonymous output', () => {
   const summary = JSON.parse(run(['-', '--min', '3', '--gap', '30', '--fail-on-loop', '--json'], session, 3));
+  assert.equal(summary.synthetic, undefined);
+  assert.doesNotMatch(run(['-'], session), /Synthetic demo/);
   assert.equal(summary.repeated, 3);
   assert.equal(summary.flagged.tokens, 126);
   assert.equal(summary.groups[0].kind, 'sleep');

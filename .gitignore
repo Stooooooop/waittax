@@ -1,11 +1,14 @@
 .DS_Store
 node_modules/
 *.jsonl
+*.ndjson
 !examples/codex.jsonl
 !examples/claude.jsonl
 *.zst
+*.zstd
 *.gz
 *.zip
 *.log
 local/
 .env*
+WaitTax*.png

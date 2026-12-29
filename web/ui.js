@@ -5,7 +5,7 @@
   const params = new URLSearchParams(location.search);
   let zh = params.get('lang') === 'zh' || (!params.has('lang') && navigator.language.startsWith('zh'));
   let mode = params.get('case') === 'clock' ? 'claude' : 'codex';
-  let local = null, report, limit = 10, loadId = 0;
+  let local = null, report, limit = 10, loadId = 0, importState = 'ready';
   const t = (en,cn)=>zh?cn:en;
   const fmt = n => n.toLocaleString('en-US');
   const categories = {clock:'查询时间',sleep:'休眠',noop:'占位命令',terminal:'终端轮询',
@@ -26,7 +26,7 @@
     put('language',t('中文','English'));
     $('headline').innerHTML = t('Did your agent get stuck <em>waiting?</em>','你的智能体，<em>在反复等待吗？</em>');
     put('deck',t('Find repeated checks in Codex and Claude Code logs. See the tokens behind each loop.','从 Codex 和 Claude Code 日志找出反复检查的片段，查看每段关联的 token 用量。'));
-    put('pick',t('↑  Open a session log','↑  打开会话日志'));
+    showImportState(importState);
     put('drop',t('or drop a .jsonl or .gz file here · 64 MiB','或拖入 .jsonl 或 .gz 文件 · 上限 64 MiB'));
     put('codex',t('Codex demo','Codex 示例')); put('claude',t('Claude Code demo','Claude Code 示例'));
     put('local',t('My session','我的会话'));
@@ -98,16 +98,32 @@
     });
     $('more').hidden = r.groups.length <= limit;
   }
-  function error(text) { $('error').hidden = !text; put('error',text || ''); }
+  const importErrors = {
+    count:['Choose one session at a time.','每次请选择一个会话。'],
+    zstd:['Use the Node CLI on GitHub for Zstandard logs.','Zstandard 压缩日志请使用 GitHub 上的 Node 命令行工具。'],
+    large:['Limit exceeded. Use a session up to 64 MiB and 250,000 lines.','超出上限。单个会话最多 64 MiB、25 万行。'],
+    empty:['No supported responses found.','未识别到支持的响应。'],
+    invalid:['Cannot read this log. Use UTF-8 JSONL or gzip.','读取失败，请选用 UTF-8 JSONL 或 gzip 文件。']
+  };
+  function showImportState(state) {
+    importState = state;
+    // Keep the old results visible, but never export them as the newly selected file.
+    $('save').disabled = $('copy').disabled = state !== 'ready';
+    const reason = importErrors[state];
+    $('error').hidden = !reason;
+    put('error',reason ? t(...reason)+t(' The previous results are still shown. Open another file or select a tab to enable export.',
+      '当前仍显示上次结果。请重新选择文件或点击下方标签，再导出报告。') : '');
+    put('pick',state === 'loading' ? t('Reading log…','正在读取日志…') : t('↑  Open a session log','↑  打开会话日志'));
+  }
   function activate(id) {
-    loadId++; mode = id; limit=10; error(); render();
+    loadId++; mode = id; limit=10; importState='ready'; render();
   }
   async function openLog(files) {
     const id = ++loadId, file=files[0], max=64*1024*1024;
-    if (files.length!==1) return error(t('Choose one session at a time.','每次请选择一个会话。'));
-    if (/\.zst(d)?$/i.test(file.name)) return error(t('For Zstandard logs use the Node CLI linked on GitHub.','Zstandard 压缩日志请使用 GitHub 提供的 Node 命令行工具。'));
-    const large = t('Limit exceeded. Use one session up to 64 MiB and 250,000 lines.','超出上限。单个会话最多 64 MiB、25 万行。');
-    if (file.size>max) return error(large);
+    if (files.length!==1) return showImportState('count');
+    if (/\.zst(d)?$/i.test(file.name)) return showImportState('zstd');
+    if (file.size>max) return showImportState('large');
+    showImportState('loading');
     try {
       let stream = file.stream();
       if (/\.gz$/i.test(file.name)) stream = stream.pipeThrough(new DecompressionStream('gzip'));
@@ -120,18 +136,18 @@
         size+=value.length;
         const chunk=decoder.decode(value,{stream:true});
         lines+=chunk.split('\n').length-1;
-        if (size>max || lines>250000) { await reader.cancel(); return error(large); }
+        if (size>max || lines>250000) { showImportState('large'); await reader.cancel(); return; }
         text+=chunk;
       }
       text+=decoder.decode();
-      if (lines===250000 && !text.endsWith('\n')) return error(large);
+      if (lines===250000 && !text.endsWith('\n')) return showImportState('large');
       const parsed = WaitParser.parse(text);
-      if (!parsed.rows.length) return error(t('No supported responses. The previous view is unchanged.','未识别到支持的响应，仍显示之前的结果。'));
+      if (!parsed.rows.length) return showImportState('empty');
       // Replace every command, handle and reply with an ephemeral equality class.
       // Keep no raw strings while the user adjusts the thresholds.
       local = WaitTax.prepare(parsed);
       activate('local');
-    } catch { if (id===loadId) error(t('Cannot read this log. Choose a valid UTF-8 JSONL or gzip file.','读取失败，请选用 UTF-8 JSONL 或 gzip 文件。')); }
+    } catch { if (id===loadId) showImportState('invalid'); }
   }
   function summary() {
     return (mode==='local'?'':'**Synthetic demo. No real user data.**\n\n')+WaitTax.markdown(report);

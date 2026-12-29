@@ -8,6 +8,7 @@
   const id = value => typeof value === 'string' && value.length ? value : null;
   const count = n => Number.isSafeInteger(n) && n >= 0 ? n : 0;
   const same = (a, b) => !!a && !!b && a.input === b.input && a.cached === b.cached && a.output === b.output;
+  const claudeFields = ['input_tokens','cache_read_input_tokens','cache_creation_input_tokens','output_tokens'];
 
   function timestamp(raw) {
     const n = typeof raw === 'number' ? raw : typeof raw === 'string' ? Date.parse(raw) : NaN;
@@ -22,6 +23,16 @@
     // Anthropic reports reads and writes separately. Codex includes cache hits in input.
     const input = count(u.input_tokens) + (claude ? cached + count(u.cache_creation_input_tokens) : 0);
     return { input, cached: Math.min(cached, input), output: count(u.output_tokens) };
+  }
+
+  // An omitted cache counter differs from an explicit zero. Never infer it from
+  // cumulative deltas, malformed counters, or a record with missing totals.
+  function cacheState(raw) {
+    if (!Number.isSafeInteger(raw?.input_tokens) || raw.input_tokens <= 0 ||
+        !Number.isSafeInteger(raw.output_tokens) || raw.output_tokens <= 0) return null;
+    const n = raw.cached_input_tokens ?? raw.input_tokens_details?.cached_tokens;
+    if (n == null) return 'missing';
+    return Number.isSafeInteger(n) && n >= 0 && n <= raw.input_tokens ? 'known' : null;
   }
 
   function delta(current, previous) {
@@ -60,6 +71,7 @@
     let prior = null;
     let total = null;
     let turn = null;
+    let claudeSession = null;
     let interrupted = false;
 
     function newRow(line, at) {
@@ -74,13 +86,13 @@
       const m = entry.message;
       if (!object(m)) return;
       const key = id(m.id) || id(entry.requestId) || id(entry.uuid);
-      const usage = usageOf(m.usage, true);
+      const hasUsage = claudeFields.some(field => Number.isSafeInteger(m.usage?.[field]));
       const tools = Array.isArray(m.content)
-        ? m.content.filter(item => item?.type === 'tool_use' && id(item.name)) : [];
+        ? m.content.filter(item => ['tool_use','server_tool_use','mcp_tool_use'].includes(item?.type)) : [];
       let group = messages.get(key);
       const hasText = typeof m.content === 'string' ||
         (Array.isArray(m.content) && m.content.some(item => item?.type === 'text'));
-      if (!group && !usage && !tools.length && !hasText) return;
+      if (!group && !hasUsage && !tools.length && !hasText) return;
       if (!group) {
         group = {row:newRow(line, at), seen:new Set()};
         if (key) messages.set(key, group);
@@ -89,12 +101,25 @@
       }
       const row = group.row;
       row.at ??= at;
-      // A streaming fragment can repeat the prompt and replace a provisional output count.
-      if (usage && (!row.usage || usage.output >= row.usage.output)) row.usage = usage;
+      // Stream fragments can contain just the output update or repeat an earlier prompt.
+      if (hasUsage) {
+        group.counters ??= {};
+        for (const field of claudeFields) {
+          const value = m.usage[field];
+          if (Number.isSafeInteger(value) && value >= 0) {
+            group.counters[field] = Math.max(group.counters[field] ?? 0, value);
+          }
+        }
+        row.usage = usageOf(group.counters, true);
+      }
       for (const item of tools) {
-        const key = id(item.id) || JSON.stringify([item.name, item.input]);
+        const key = id(item.id) || JSON.stringify([item.type, item.name, item.input]);
         if (group.seen.has(key)) continue;
         group.seen.add(key);
+        if (item.type !== 'tool_use' || !id(item.name)) {
+          row.tools.push({name:'native_tool',args:{}});
+          continue;
+        }
         const tool = {name:item.name, args:argsOf(item.input)};
         if (id(item.id)) claudeCalls.set(item.id, tool);
         row.tools.push(tool);
@@ -117,6 +142,8 @@
       if (type === 'session_meta') {
         boundary();
         turn = total = null;
+        responses.clear();
+        calls.clear();
         return;
       }
       if (['task_started','task_complete','turn_started','turn_complete','turn_aborted',
@@ -135,15 +162,20 @@
         } else if (pending && !id(p.call_id)) pending.answered = true;
         return;
       }
-      if ((type === 'function_call' || type === 'custom_tool_call') && id(p.name)) {
-        const callId = id(p.call_id) || id(p.id);
+      const message = type === 'message' && p.role === 'assistant';
+      const namedCall = type === 'function_call' || type === 'custom_tool_call';
+      const toolCall = namedCall || (entry.type === 'response_item' && typeof type === 'string' && type.endsWith('_call'));
+      if (toolCall || message) {
+        const callId = toolCall && (id(p.call_id) || id(p.id));
         if (callId && calls.has(callId)) {
           result.duplicates++;
           return;
         }
-        // Parallel calls share one completion. An intervening result starts a new round.
+        // An explicit ID links commentary and tools. Without IDs an unlabeled
+        // assistant reply is its own response, including when usage is absent.
         if (known) pending = known;
-        else if (!pending || pending.answered || pending.row.usage ||
+        else if (!pending || pending.answered || pending.row.usage || pending.standalone ||
+                 (message && p.phase !== 'commentary') ||
                  (responseId && pending.id && pending.id !== responseId)) {
           pending = {row:newRow(line, at)};
         }
@@ -151,13 +183,24 @@
           pending.id = responseId;
           responses.set(responseId, pending);
         }
-        const tool = {name:p.name, args:argsOf(p.arguments ?? p.input)};
+        if (message) {
+          pending.standalone = p.phase !== 'commentary';
+          return;
+        }
+        if (!pending.row.tools.length) {
+          pending.row.line = line;
+          pending.row.at = at;
+        }
+        // Built-in search, image generation, etc. are work even without a tool name.
+        const tool = namedCall && id(p.name)
+          ? {name:p.name, args:argsOf(p.arguments ?? p.input)}
+          : {name:'native_tool',args:{}};
         if (callId) calls.set(callId, {tool,group:pending});
         pending.row.tools.push(tool);
         return;
       }
 
-      let usage;
+      let usage, rawUsage;
       const snapshot = type === 'token_count';
       if (snapshot) {
         if (!object(p.info)) return; // Rate-limit-only event.
@@ -166,7 +209,8 @@
         const amount = Number.isSafeInteger(raw?.total_tokens) ? raw.total_tokens : null;
         const repeated = total && (current ? same(current, total.current) :
           amount !== null && amount === total.amount);
-        usage = usageOf(p.info.last_token_usage) || delta(current, total?.current);
+        rawUsage = p.info.last_token_usage;
+        usage = usageOf(rawUsage) || delta(current, total?.current);
         if (current || amount !== null) total = {current, amount};
         if (repeated && (!responseId || known?.row.usage)) {
           result.duplicates++;
@@ -174,21 +218,36 @@
         }
       } else if (type === 'token_usage_record' || type === 'raw_response_completed') {
         if (p.guardian) return; // Independent review, not the pending tool request.
-        usage = usageOf(p.usage ?? p.token_usage);
+        rawUsage = p.usage ?? p.token_usage;
+        usage = usageOf(rawUsage);
       } else return;
 
       if (!usage) return;
       // Newer Codex versions persist exact IDs as well as legacy cumulative telemetry.
       // Match a mirror only across sources; two distinct responses may cost the same.
       let group = known;
-      if (!group && !pending && prior && prior.snapshot !== snapshot && same(usage, prior.row.usage) &&
-          (!responseId || !prior.id)) {
-        group = prior;
+      const cache = cacheState(rawUsage);
+      if (!group && !pending && prior && prior.snapshot !== snapshot && (!responseId || !prior.id)) {
+        const prev = prior.row.usage;
+        // Relax equality only for adjacent tool telemetry with one explicit ID
+        // and exactly one omitted cache field. Never infer across another event.
+        const partial = prior.usageLine === line - 1 && prior.row.tools.length && (responseId || prior.id) &&
+          cache && prior.cache && cache !== prior.cache && prev.input === usage.input && prev.output === usage.output;
+        if (same(usage,prev) || partial) group = prior;
       }
       if (!group && pending && (!responseId || !pending.id || responseId === pending.id)) group = pending;
       if (!group) group = {row:newRow(line, at)};
-      if (group.row.usage) result.duplicates++;
-      if (!group.row.usage || !snapshot) group.row.usage = usage;
+      const previous = group.row.usage;
+      if (previous) result.duplicates++;
+      const matching = previous && previous.input === usage.input && previous.output === usage.output;
+      // A more complete counter wins over source precedence for matching totals.
+      const preserveCache = matching && group.cache === 'known' && cache === 'missing';
+      const supplyCache = matching && group.cache === 'missing' && cache === 'known';
+      if (!previous || supplyCache || (!snapshot && !preserveCache)) {
+        group.row.usage = usage;
+        group.cache = cache;
+      }
+      group.usageLine = line;
       group.row.at ??= at;
       if (responseId) {
         group.id = responseId;
@@ -209,6 +268,15 @@
       catch { result.invalid++; boundary(); continue; }
       if (!object(entry)) { result.invalid++; boundary(); continue; }
       const at = timestamp(entry.timestamp);
+      if (['assistant','user','system'].includes(entry.type) && id(entry.sessionId)) {
+        if (claudeSession && claudeSession !== entry.sessionId) {
+          boundary();
+          claudeCalls.clear();
+          messages.clear();
+        }
+        claudeSession = entry.sessionId;
+      }
+      if (entry.type === 'system' && entry.subtype === 'compact_boundary') boundary();
       if (entry.type === 'assistant' && object(entry.message)) {
         if (result.source === 'unknown') result.source = 'claude';
         claude(entry, line, at);
@@ -243,7 +311,8 @@
     if (name === 'write_stdin' && (a.chars === '' || a.chars === undefined) && a.session_id != null) {
       kind = 'terminal'; target = a.session_id;
     } else if (['wait_agent','wait','wait_for_agent','wait_for_task'].includes(name)) {
-      const id = a.ids ?? a.agent_ids ?? a.targets ?? a.id ?? a.cell_id ?? a.task_id ?? a.agent_id;
+      if (a.terminate) return null;
+      const id = a.ids ?? a.agent_ids ?? a.targets ?? a.target ?? a.id ?? a.cell_id ?? a.task_id ?? a.agent_id;
       if (id == null && name !== 'wait_agent') return null;
       kind = 'agent'; target = [name,id];
     } else if (name === 'list_agents') {
@@ -602,10 +671,13 @@ No directories are scanned. Exit 0 on success, 2 on usage or input errors.
     const parsed = root.WaitParser.parse(await read(opt));
     if (!parsed.rows.length) throw new InputError('No supported Codex or Claude Code responses found.');
     const result = root.WaitTax.audit(parsed, opt.min, opt.gap);
+    const demo = opt.mode === 'codex' || opt.mode === 'claude';
     if (opt.json) {
       const {timeline, ...summary} = result;
+      if (demo) summary.synthetic = true;
       process.stdout.write(JSON.stringify(summary, null, 2) + '\n');
     } else {
+      if (demo) process.stdout.write('**Synthetic demo. No real user data.**\n\n');
       process.stdout.write(root.WaitTax.markdown(result));
     }
     if (opt.fail && result.groups.length) process.exitCode = 3;

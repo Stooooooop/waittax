@@ -186,3 +186,78 @@ test('text-only Claude responses without usage interrupt otherwise consecutive p
   assert.deepEqual(r.rows.map(row => row.tools.length),[1,0,1]);
   assert.ok(!JSON.stringify(r).includes('private response'));
 });
+
+test('Claude streaming updates preserve missing input fields without counting them twice', () => {
+  const fragment = usage => ({type:'assistant', message:{id:'m',content:[],usage}});
+  const prompt = fragment({input_tokens:100,cache_read_input_tokens:1800,output_tokens:1});
+  const output = fragment({output_tokens:10});
+  const creation = fragment({cache_creation_input_tokens:100});
+  for (const parts of [[prompt,creation,output],[output,creation,prompt,prompt]]) {
+    const r = parse(jsonl(...parts));
+    assert.equal(r.rows.length,1);
+    assert.deepEqual(r.rows[0].usage,{input:2000,cached:1800,output:10});
+  }
+});
+
+test('Codex adjacent exact and legacy mirrors retain cache hits when one side omits cache', () => {
+  const partial = {input_tokens:2000,output_tokens:10};
+  const full = tokens(2000,1800,10);
+  for (const [a,b] of [[partial,full],[full,partial]]) {
+    const first = exact('r',a), second = count(b,full);
+    for (const order of [[first,second],[second,first]]) {
+      const r = parse(jsonl(call('a','date'), ...order));
+      assert.equal(r.rows.length,1);
+      assert.equal(r.duplicates,1);
+      assert.deepEqual(r.rows[0].usage,{input:2000,cached:1800,output:10});
+    }
+  }
+});
+
+test('missing-cache inference refuses ambiguous, separated or conflicting telemetry', () => {
+  const partial = {input_tokens:2000,output_tokens:10};
+  const full = tokens(2000,1800,10);
+  const withId = count(full,full);
+  withId.payload.response_id = 'other';
+  for (const pair of [
+    [exact('r',{...partial,cached_input_tokens:0}), count(full,full)],
+    [exact('r',partial), withId],
+    [exact('r',partial), event('unrelated'), count(full,full)],
+    [exact('r',partial), exact('other',full)],
+    [exact('r',partial), count({...full,output_tokens:11},full)],
+    [exact('r',partial), count(null,full)],
+    [exact('r',partial), call('b','date'), count(full,full)],
+  ]) {
+    assert.equal(parse(jsonl(call('a','date'),...pair)).rows.length,2);
+  }
+  assert.equal(parse(jsonl(exact('r',partial),count(full,full))).rows.length,2);
+});
+
+test('new sessions isolate reused Codex call and response IDs and Claude message IDs', () => {
+  const session = id => ({type:'session_meta',payload:{id}});
+  const r = parse(jsonl(session('a'),call('c','date'),exact('r',tokens(10,2,1)),
+    session('b'),call('c','make'),exact('r',tokens(20,3,2))));
+  assert.deepEqual(r.rows.map(row=>[row.tools[0].args.cmd,row.usage.input,row.breakBefore]),
+    [['date',10,undefined],['make',20,true]]);
+  const message = (sessionId,id) => ({type:'assistant',sessionId,message:{id,content:'private'}});
+  const c = parse(jsonl(message('a','m'),message('b','m'),
+    {type:'system',subtype:'compact_boundary',sessionId:'b'},message('b','n')));
+  assert.deepEqual(c.rows.map(row=>row.breakBefore),[undefined,true,true]);
+});
+
+test('Codex standalone replies without usage split probes and cannot donate usage to the previous call', () => {
+  const reply = {type:'response_item',timestamp:time,payload:{type:'message',role:'assistant',
+    content:[{type:'output_text',text:'private response'}]}};
+  const done = {type:'response_item',payload:{type:'function_call_output',call_id:'a',output:'done'}};
+  const r = parse(jsonl(call('a','date'),done,reply,call('b','date'),exact('b',tokens(10,2,1))));
+  assert.deepEqual(r.rows.map(row=>[row.tools.length,row.usage?.input]),[[1,undefined],[0,undefined],[1,10]]);
+  assert.ok(!JSON.stringify(r).includes('private response'));
+  const s = parse(jsonl(call('a','date'),done,reply,exact('text',tokens(20,4,2))));
+  assert.deepEqual(s.rows.map(row=>row.usage?.input),[undefined,20]);
+  for (const fields of [{phase:'commentary'},{response_id:'r'}]) {
+    const note = {...reply,payload:{...reply.payload,...fields}};
+    const t = parse(jsonl(note,call('a','date',{response_id:'r'}),exact('r',tokens(10,2,1))));
+    assert.equal(t.rows.length,1);
+    assert.equal(t.rows[0].tools.length,1);
+    assert.equal(t.rows[0].line,2);
+  }
+});

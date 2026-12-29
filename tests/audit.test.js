@@ -171,3 +171,40 @@ test('real user turns and malformed log lines interrupt a streak, tool replies d
   const reply = {type:'user',message:{content:[{type:'tool_result',tool_use_id:'c1',content:'ok'}]}};
   assert.equal(audit(parse([before,JSON.stringify(reply),after].join('\n'))).repeated,4);
 });
+
+test('terminating a wait is an action, and different wait targets interrupt a sequence', () => {
+  const read = tool('functions.wait',{cell_id:'x',terminate:false});
+  const stop = tool('functions.wait',{cell_id:'x',terminate:true});
+  const r = audit(rows([read,read,stop,read,read]));
+  assert.equal(r.repeated,0);
+  assert.equal(r.probes,4);
+  assert.equal(audit(rows(['a','b','a'].map(target=>tool('wait_agent',{target})))).repeated,0);
+});
+
+test('built-in Codex and Claude work excludes an otherwise matching polling sequence', () => {
+  const codex = [], claude = [];
+  const usage = {input_tokens:2000,output_tokens:10};
+  for (let i=0; i<3; i++) {
+    const item = payload => ({type:'response_item',timestamp:i*1000,payload});
+    const poll = item({type:'function_call',call_id:'p'+i,name:'exec_command',arguments:'{"cmd":"date"}'});
+    const work = item({type:['web_search_call','image_generation_call','local_shell_call'][i],
+      id:'w'+i,action:{query:'private input'}});
+    codex.push(...(i === 0 ? [work,poll] : [poll,work]),
+      {type:'token_usage_record',payload:{response_id:'r'+i,usage}});
+    claude.push({type:'assistant',timestamp:i*1000,message:{id:'m'+i,usage,content:[
+      {type:'tool_use',id:'t'+i,name:'Bash',input:{command:'date'}},
+      {type:'server_tool_use',id:'s'+i,name:'web_search',input:{query:'private input'}},
+      {type:'web_search_tool_result',tool_use_id:'s'+i,content:[]}
+    ]}});
+  }
+  for (const records of [codex,claude]) {
+    const parsed = parse(jsonl(records));
+    assert.ok(!JSON.stringify(parsed).includes('private input'));
+    assert.deepEqual(parsed.rows.map(row=>row.tools.length),[2,2,2]);
+    const r = audit(parsed);
+    assert.equal(r.mixed,3);
+    assert.equal(r.repeated,0);
+    assert.equal(r.all.tokens,6030);
+    assert.equal(r.flagged.tokens,0);
+  }
+});
