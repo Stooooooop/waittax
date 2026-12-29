@@ -4,7 +4,7 @@
 
 WaitTax 在本机分析 Codex 和 Claude Code 会话，找出连续查时间、读终端、等子任务、查 CI 状态的片段，列出关联的缓存读取、其他输入和输出。可以导出不含命令、路径和对话原文的 Markdown 报告。
 
-[**在线体验**](https://stooooooop.github.io/waittax/?lang=zh) · [英文说明](README.md) · [下载离线网页](https://github.com/Stooooooop/waittax/raw/refs/heads/main/docs/index.html) · [命令行源码](skills/waittax/waittax.js)
+[**在线体验**](https://stooooooop.github.io/waittax/?lang=zh) · [英文说明](README.md) · [下载离线网页](https://github.com/Stooooooop/waittax/releases/download/v1.0.0/WaitTax.html) · [下载命令行](https://github.com/Stooooooop/waittax/releases/download/v1.0.0/waittax.js) · [下载 Skill](https://github.com/Stooooooop/waittax/releases/download/v1.0.0/waittax-skill.zip) · [完整发布包](https://github.com/Stooooooop/waittax/releases/tag/v1.0.0)
 
 ## 先看两个例子
 
@@ -12,6 +12,8 @@ WaitTax 在本机分析 Codex 和 Claude Code 会话，找出连续查时间、�
 2. 打开 [Claude Code 示例](https://stooooooop.github.io/waittax/?lang=zh&case=clock)。103 次查时间的结果都不同，但操作始终重复。
 
 两组数据都是[合成样本](examples)。Codex 示例中，关联的 900,360 个 token 包括 891,000 个缓存读取、9,000 个其他输入和 360 个输出。无法据此推算付费金额、额度扣减或可节省比例。
+
+[![WaitTax 桌面示例](https://github.com/Stooooooop/waittax/releases/download/v1.0.0/WaitTax.png)](https://stooooooop.github.io/waittax/?lang=zh)
 
 ## 查自己的日志
 
@@ -26,7 +28,7 @@ WaitTax 在本机分析 Codex 和 Claude Code 会话，找出连续查时间、�
 
 ## 命令行和 Skill
 
-使用 Node.js 22.15 及以上版本，无需安装依赖。
+使用 Node.js 22.15 及以上版本，无需安装依赖。单独下载命令行后可在文件所在目录执行 `node waittax.js --demo`，也可克隆仓库运行下方命令。
 
 ```sh
 git clone https://github.com/Stooooooop/waittax.git

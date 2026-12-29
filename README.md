@@ -4,13 +4,15 @@
 
 **WaitTax finds repeated status checks in Codex and Claude Code session logs.** See which responses only checked on a task, how often the reply stayed the same, and how much context the model processed. Runs locally with no install, account or API key.
 
-[**Try the live demo**](https://stooooooop.github.io/waittax/?lang=en) · [简体中文](README.zh-CN.md) · [Offline HTML](https://github.com/Stooooooop/waittax/raw/refs/heads/main/docs/index.html) · [CLI](#command-line) · [Agent skill](#agent-skill) · [MIT](LICENSE)
+[**Try the live demo**](https://stooooooop.github.io/waittax/?lang=en) · [简体中文](README.zh-CN.md) · [Offline HTML](https://github.com/Stooooooop/waittax/releases/download/v1.0.0/WaitTax.html) · [CLI](#command-line) · [Skill ZIP](https://github.com/Stooooooop/waittax/releases/download/v1.0.0/waittax-skill.zip) · [Releases](https://github.com/Stooooooop/waittax/releases/tag/v1.0.0) · [MIT](LICENSE)
 
 ## Try it in 20 seconds
 
 1. Open the [Codex demo](https://stooooooop.github.io/waittax/?lang=en). Of 36 responses, 18 are repeated checks. One response ran both a clock check and a test, so it stays out of the count.
 2. Expand **CI status × 12**. Ten of eleven adjacent reply pairs match. Set the maximum gap to **5s** and watch both sequences disappear. These checks were six seconds apart.
 3. Switch to the [Claude Code clock demo](https://stooooooop.github.io/waittax/?case=clock&lang=en). The agent checks the time 103 times. Every reply changes. Comparing outputs alone would miss it.
+
+[![The actual WaitTax report for a synthetic Codex session with 18 repeated checks](https://github.com/Stooooooop/waittax/releases/download/v1.0.0/WaitTax.png)](https://stooooooop.github.io/waittax/?lang=en)
 
 Both examples use [synthetic JSONL files](examples). They illustrate reports of [repeated clock checks](https://www.reddit.com/r/ClaudeAI/comments/1ylj3iw/claude_code_checked_the_time_103_times_in_three/) and [expensive CI monitoring](https://github.com/openai/codex/issues/69054). No user transcripts are included.
 
@@ -32,11 +34,11 @@ Pick **one completed session**. In Finder press ⌘⇧G and enter a folder below
 
 Open the web app, select **Open a session log** or drop one file. Set minimum repeats and maximum time between checks. Expand a sequence to see the first and last response lines, observed span and a suggested change. **Download report** saves a Markdown summary.
 
-For sensitive projects, [download the single HTML file](https://github.com/Stooooooop/waittax/raw/refs/heads/main/docs/index.html) with the browser's Save Link As command, then open it offline. The app has no analytics, external assets or network requests for analysis. A page visit still reaches the hosting service. Logs may contain credentials. **Never post a raw log.** Review even the summary before sharing it. It contains counts, client type, durations, categories and line numbers, with no paths, IDs, commands, timestamps, prompts or outputs.
+For sensitive projects, [download the single HTML file](https://github.com/Stooooooop/waittax/releases/download/v1.0.0/WaitTax.html) with the browser's Save Link As command, then open it offline. The app has no analytics, external assets or network requests for analysis. A page visit still reaches the hosting service. Logs may contain credentials. **Never post a raw log.** Review even the summary before sharing it. It contains counts, client type, durations, categories and line numbers, with no paths, IDs, commands, timestamps, prompts or outputs.
 
 ## Command line
 
-Use Node.js 22.15+ and Git. There are no dependencies to install.
+Use Node.js 22.15+ with no package install. [Download waittax.js](https://github.com/Stooooooop/waittax/releases/download/v1.0.0/waittax.js) and run `node waittax.js --demo` from that directory. Or use Git to get both example sessions.
 
 ```sh
 git clone https://github.com/Stooooooop/waittax.git
@@ -55,7 +57,7 @@ The [single CLI file](skills/waittax/waittax.js) can be copied anywhere. It acce
 
 ## Agent skill
 
-Copy the entire [skills/waittax](skills/waittax) directory including both files to `~/.agents/skills/waittax/` for Codex or `~/.claude/skills/waittax/` for Claude Code. Restart the client, then ask it to use WaitTax on a specific session file. The skill asks the agent to read just the CLI summary. If you prefer to keep even the summary out of your model context, use the offline app directly.
+[Download the skill](https://github.com/Stooooooop/waittax/releases/download/v1.0.0/waittax-skill.zip) and unzip it, or copy the entire [skills/waittax](skills/waittax) directory including both files to `~/.agents/skills/waittax/` for Codex or `~/.claude/skills/waittax/` for Claude Code. Restart the client, then ask it to use WaitTax on a specific session file. The skill asks the agent to read just the CLI summary. If you prefer to keep even the summary out of your model context, use the offline app directly.
 
 ## What counts?
 
