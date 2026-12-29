@@ -1,0 +1,15 @@
+{
+  "name": "waittax",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Spot repeated polling in Codex and Claude Code session logs.",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.15.0"
+  },
+  "scripts": {
+    "build": "node scripts/build.js",
+    "test": "node scripts/build.js --check && node --test tests/*.test.js",
+    "demo": "node skills/waittax/waittax.js --demo"
+  }
+}

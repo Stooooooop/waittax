@@ -1,0 +1,11 @@
+.DS_Store
+node_modules/
+*.jsonl
+!examples/codex.jsonl
+!examples/claude.jsonl
+*.zst
+*.gz
+*.zip
+*.log
+local/
+.env*

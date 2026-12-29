@@ -1,0 +1,758 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="Audit Codex and Claude Code logs for repeated polling. Inspect a synthetic session or drop a local JSONL. No upload or account.">
+<meta property="og:image" content="https://stooooooop.github.io/waittax/assets/cover.jpg">
+<meta property="og:title" content="WaitTax · Did your agent get stuck waiting?">
+<title>WaitTax · Agent polling inspector</title>
+<link rel="icon" href="data:image/jpeg;base64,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">
+<style>*{box-sizing:border-box}
+:root{--ink:#201e19;--accent:#ff641c;--paper:#fffcf4;--muted:#655f54;--line:#d8d4c7;--red:#af390c}
+body{margin:0;background:#f6f4eb;color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+.wrap{width:min(1136px,92vw);margin:auto}
+.bar,nav,.brand,.intro,.tabs,.filters,.sources,#legend,#metric{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.bar,.intro{justify-content:space-between}
+header{border-bottom:1px solid var(--line)}
+header .wrap{height:78px}
+.brand{font-size:30px;font-weight:950;letter-spacing:-1.9px}
+.brand img{width:45px;border:1.5px solid;border-radius:50%}
+.brand{gap:9px}
+button,select,a{color:inherit;text-decoration:none;font:inherit;font-weight:650;cursor:pointer;border:none;border-radius:8px;background:none;padding:9px 13px}
+nav{gap:6px;font-size:14px}
+nav a,.secondary{background:var(--ink);color:white}
+button:hover,a:hover,select:hover{box-shadow:0 0 0 2px #bb430d}
+:focus-visible{outline:3px solid #1374af;outline-offset:3px}
+.intro{margin:39px 0 34px;gap:24px}
+h1,h2,p{margin:0}
+h1{letter-spacing:-.055em;font-size:clamp(35px,3.65vw,54px);font-weight:820;line-height:1.1}
+h1 em{font-style:normal;color:var(--red)}
+#deck{margin-top:12px;color:var(--muted);font-size:17px;max-width:730px}
+.upload{text-align:center}
+.primary{background:var(--accent);border:2px solid var(--ink);box-shadow:3px 3px var(--ink);padding:13px 25px;font-size:17px;min-width:230px}
+.primary:hover{transform:translate(-1px,-1px);box-shadow:4px 4px var(--ink)}
+small{display:block;font-size:12px;color:var(--muted);margin-top:10px}
+.tabs,.filters{font-size:14px;gap:6px}
+.tabs{border-radius:10px;background:#e8e5da;padding:4px}
+.tabs button{padding:7px 14px}
+.tabs [aria-pressed=true]{background:#fff;box-shadow:0 1px 4px #0002}
+.filters{gap:18px;color:var(--muted)}
+.filters select{background:transparent;padding:6px 4px;border-bottom:1px solid #999486;color:var(--ink);border-radius:0}
+.board{display:grid;grid-template-columns:minmax(0,1fr) 330px;align-items:start;gap:24px;margin:19px 0 24px}
+.panel,.ticket,details.group{border-radius:15px;background:var(--paper);border:1px solid var(--line);padding:26px}
+.kicker,#counter,.axis,.mono,.ticket #tokens b,#tag,#status,#more{font:600 12px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace;font-variant-numeric:tabular-nums;letter-spacing:.04em;text-transform:uppercase}
+.kicker{color:var(--muted)}
+#tag{background:#efeadd;padding:4px 9px;border-radius:4px}
+#metric{font-size:22px;font-weight:640;letter-spacing:-.04em;gap:10px;margin:13px 0 4px}
+#metric b{font-size:60px;line-height:1;letter-spacing:-.065em}
+#caption,#notes,#explain,#units,.group p,#legend,footer{color:var(--muted);font-size:14px}
+#timeline{display:flex;align-items:end;gap:clamp(1px,.2vw,3px);height:58px;margin-top:22px}
+#timeline i{display:block;flex:1;border-radius:3px 3px 0 0;height:100%}
+#timeline .work{height:55%}
+#timeline .single{height:75%}
+#timeline .mixed{height:85%}
+.work{background:#d7d3c7}.single{background:#dba83f}.repeat{background:var(--accent)}.mixed{background:#39362f}
+.axis{font-weight:400;margin:5px 0 13px;display:flex;justify-content:space-between}
+#legend{gap:6px 17px;font-size:13px}
+#legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px}
+.sectionTitle{margin:25px 0 13px}
+h2{font-size:22px;line-height:1.25;letter-spacing:-.035em}
+details.group{margin-bottom:10px;padding:18px 22px;border-radius:12px}
+summary{cursor:pointer;font-weight:680}
+.group summary{display:flex;align-items:center;gap:10px;justify-content:space-between;list-style:none}
+summary::-webkit-details-marker{display:none}
+.group summary::after{content:'+';color:var(--muted);font-size:21px}
+.group[open] summary::after{content:'−'}
+.group summary b{margin-right:auto;font-size:17px}
+.group .mono{color:var(--red);text-transform:none;letter-spacing:0}
+.group p{margin-top:9px}
+.group p:last-child{color:var(--ink);border-left:3px solid var(--accent);padding-left:11px;margin-top:13px}
+.ticket{border-radius:5px;position:relative;background:#fff;box-shadow:0 4px 11px #2720040b;padding:25px 23px 20px;margin-bottom:12px}
+.ticket::after{content:'';position:absolute;left:0;right:0;height:10px;bottom:-9px;background:linear-gradient(135deg,white 50%,transparent 50%) 0 0/16px 16px,linear-gradient(-135deg,white 50%,transparent 50%) 0 0/16px 16px}
+.ticket .kicker{padding-bottom:18px;border-bottom:1px dashed #aaa}
+#total{font-size:clamp(30px,3vw,42px);letter-spacing:-.045em;margin-top:17px;overflow-wrap:anywhere}
+#tokens{margin:18px 0;font-size:14px}
+#tokens .bar{margin:10px 0}
+#tokens .bar:nth-child(4){border-top:1px dashed #aaa;padding-top:12px}
+.barcode{height:32px;background:repeating-linear-gradient(90deg,#26231d 0 1px,transparent 1px 5px,#26231d 5px 7px,transparent 7px 10px,#26231d 10px 14px,transparent 14px 16px,#26231d 16px 17px,transparent 17px 19px,#26231d 19px 22px,transparent 22px 27px)}
+#explain{margin:16px 0;line-height:1.5;font-size:13px}
+.ticket button{width:100%;margin-top:3px;font-size:14px}
+#notes{padding:18px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+#notes p{margin-top:10px;overflow-wrap:anywhere}
+footer{padding:18px 0 30px}
+#status:not(:empty),#error,.empty{margin:16px 0;background:#ffedc6;padding:12px 18px;border-radius:10px;font-size:14px}
+#error{background:#ffe3d0}
+body.drag{outline:5px dashed var(--accent);outline-offset:-7px}
+[hidden]{display:none!important}
+@media(max-width:970px){.board{grid-template-columns:minmax(0,1fr) 285px;gap:14px}.intro{margin:25px 0}.panel{padding:20px}.upload{display:flex;gap:15px;align-items:center}small{margin:0}.primary{min-width:0}.group summary{flex-wrap:wrap}}
+@media(max-width:740px){.board{display:flex;flex-direction:column;gap:8px}.board>*{width:100%}header .wrap{height:64px}.brand{font-size:24px}.brand img{width:34px}nav a,nav button{padding:7px}.wrap{width:91vw}.intro{gap:18px}#deck{font-size:15px}.tabs button{font-size:13px;padding:8px}.filters{font-size:13px}.sources{gap:9px}.primary{font-size:14px;padding:10px 14px}.upload{text-align:left}.panel,details.group{padding:16px}#metric b{font-size:45px}#metric{font-size:18px}.ticket{padding:22px}#timeline{height:47px;gap:1px}.group summary .mono{order:3;width:100%}#legend{font-size:12px;gap:4px 11px}.sectionTitle{margin:19px 0 10px}h2{font-size:20px}.kicker,#counter,#tag{font-size:11px}}
+
+</style>
+</head>
+<body>
+<header><div class="wrap bar">
+  <div class="brand"><img src="data:image/jpeg;base64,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" alt="">WaitTax</div>
+  <nav><button id="language">中文</button><a href="https://github.com/Stooooooop/waittax" target="_blank" rel="noreferrer">☆ GitHub ↗</a></nav>
+</div></header>
+<main class="wrap">
+  <div class="intro"><div>
+    <h1 id="headline"></h1>
+    <p id="deck"></p>
+  </div>
+  <div class="upload">
+    <button id="pick" class="primary"></button>
+    <input type="file" accept=".jsonl,.ndjson,.gz,.zst,.zstd" hidden id="file">
+    <small id="drop"></small>
+  </div></div>
+  <div id="error" role="alert" hidden></div>
+  <div class="bar sources"><div class="tabs"><button id="codex"></button><button id="claude"></button><button id="local" hidden></button></div>
+    <div class="filters"><label><span id="minimum"></span> <select id="min"><option>2</option><option selected>3</option><option>5</option><option>10</option><option>20</option></select></label>
+    <label><span id="interval"></span> <select id="gap"><option value="5">5s</option><option value="15">15s</option><option value="30">30s</option><option selected value="90">90s</option><option value="300">300s</option></select></label></div>
+  </div>
+  <div id="status" aria-live="polite"></div>
+  <div id="results">
+    <div class="board">
+      <div class="analysis">
+        <section class="panel">
+          <div class="kicker bar"><span id="label"></span><span id="tag"></span></div>
+          <div id="metric"></div>
+          <div id="caption"></div>
+          <div id="timeline" role="img"></div>
+          <div class="axis"><span>01</span><span id="end"></span></div>
+          <div id="legend"></div>
+        </section>
+        <div class="bar sectionTitle"><h2 id="findings"></h2><span id="counter"></span></div>
+        <div id="groups"></div>
+        <button id="more" hidden></button>
+      </div>
+      <aside>
+        <section class="ticket">
+          <div class="kicker bar"><span id="receipt"></span><span>WT / 01</span></div>
+          <h2 id="total"></h2><div id="units"></div>
+          <div id="tokens"></div>
+          <div class="barcode"></div>
+          <p id="explain"></p>
+          <button id="save" class="secondary"></button>
+          <button id="copy"></button>
+        </section>
+      </aside>
+    </div>
+    <details id="notes"><summary id="how"></summary><p id="rules"></p><p id="stats"></p><p id="locate"></p></details>
+  </div>
+</main>
+<footer class="wrap bar"><div id="privacy"></div><button id="reset"></button></footer>
+<script>// Local JSONL only. Never evaluate tool arguments or include arguments/results in a report.
+(function (root) {
+  'use strict';
+
+  const object = value => value !== null && typeof value === 'object' && !Array.isArray(value);
+  const id = value => typeof value === 'string' && value.length ? value : null;
+  const count = n => Number.isSafeInteger(n) && n >= 0 ? n : 0;
+  const same = (a, b) => !!a && !!b && a.input === b.input && a.cached === b.cached && a.output === b.output;
+
+  function timestamp(raw) {
+    const n = typeof raw === 'number' ? raw : typeof raw === 'string' ? Date.parse(raw) : NaN;
+    return Number.isFinite(n) && Math.abs(n) <= 8.64e15 ? n : null;
+  }
+
+  function usageOf(u, claude = false) {
+    if (!object(u) || ![u.input_tokens, u.output_tokens, u.cached_input_tokens,
+      u.cache_read_input_tokens, u.cache_creation_input_tokens].some(Number.isSafeInteger)) return null;
+    const cached = count(claude ? u.cache_read_input_tokens :
+      u.cached_input_tokens ?? u.input_tokens_details?.cached_tokens);
+    // Anthropic reports reads and writes separately. Codex includes cache hits in input.
+    const input = count(u.input_tokens) + (claude ? cached + count(u.cache_creation_input_tokens) : 0);
+    return { input, cached: Math.min(cached, input), output: count(u.output_tokens) };
+  }
+
+  function delta(current, previous) {
+    if (!current || !previous || current.input < previous.input ||
+        current.cached < previous.cached || current.output < previous.output) return current;
+    const input = current.input - previous.input;
+    return {input, cached: Math.min(input, current.cached - previous.cached), output: current.output - previous.output};
+  }
+
+  function argsOf(raw) {
+    if (object(raw)) return raw;
+    if (typeof raw !== 'string') return {};
+    try {
+      const parsed = JSON.parse(raw);
+      if (object(parsed)) return parsed;
+    } catch { /* custom tools can contain plain code instead of JSON */ }
+    return { input: raw };
+  }
+
+  function attachResult(tool, raw) {
+    if (!tool || tool.result !== undefined) return;
+    if (typeof raw === 'string') tool.result = raw;
+    if (Array.isArray(raw) && raw.length && raw.every(item =>
+      ['text','input_text','output_text'].includes(item?.type) && typeof item.text === 'string')) {
+      tool.result = raw.map(item => item.text).join('\n');
+    }
+  }
+
+  function parse(text) {
+    const result = {source:'unknown', rows:[], invalid:0, duplicates:0};
+    const responses = new Map();
+    const calls = new Map();
+    const claudeCalls = new Map();
+    const messages = new Map();
+    let pending = null;
+    let prior = null;
+    let total = null;
+    let turn = null;
+    let interrupted = false;
+
+    function newRow(line, at) {
+      const row = {line, at, tools:[], usage:null};
+      if (interrupted && result.rows.length) row.breakBefore = true;
+      interrupted = false;
+      result.rows.push(row);
+      return row;
+    }
+
+    function claude(entry, line, at) {
+      const m = entry.message;
+      if (!object(m)) return;
+      const key = id(m.id) || id(entry.requestId) || id(entry.uuid);
+      const usage = usageOf(m.usage, true);
+      const tools = Array.isArray(m.content)
+        ? m.content.filter(item => item?.type === 'tool_use' && id(item.name)) : [];
+      let group = messages.get(key);
+      const hasText = typeof m.content === 'string' ||
+        (Array.isArray(m.content) && m.content.some(item => item?.type === 'text'));
+      if (!group && !usage && !tools.length && !hasText) return;
+      if (!group) {
+        group = {row:newRow(line, at), seen:new Set()};
+        if (key) messages.set(key, group);
+      } else {
+        result.duplicates++;
+      }
+      const row = group.row;
+      row.at ??= at;
+      // A streaming fragment can repeat the prompt and replace a provisional output count.
+      if (usage && (!row.usage || usage.output >= row.usage.output)) row.usage = usage;
+      for (const item of tools) {
+        const key = id(item.id) || JSON.stringify([item.name, item.input]);
+        if (group.seen.has(key)) continue;
+        group.seen.add(key);
+        const tool = {name:item.name, args:argsOf(item.input)};
+        if (id(item.id)) claudeCalls.set(item.id, tool);
+        row.tools.push(tool);
+      }
+    }
+
+    function boundary() {
+      pending = prior = null;
+      interrupted = true;
+    }
+
+    function codex(entry, line, at) {
+      const p = object(entry.payload) ? entry.payload : {};
+      const type = entry.type === 'event_msg' || entry.type === 'response_item' ? p.type : entry.type;
+      const turnId = id(p.turn_id) || id(entry.turn_id);
+      if (turnId && turnId !== turn) {
+        if (turn) boundary();
+        turn = turnId;
+      }
+      if (type === 'session_meta') {
+        boundary();
+        turn = total = null;
+        return;
+      }
+      if (['task_started','task_complete','turn_started','turn_complete','turn_aborted',
+        'user_message','compacted'].includes(type) || (type === 'message' && p.role === 'user')) {
+        boundary();
+        return;
+      }
+
+      const responseId = id(p.response_id) || id(p.info?.response_id) || id(entry.response_id);
+      const known = responses.get(responseId);
+      if (type === 'function_call_output' || type === 'custom_tool_call_output') {
+        const call = calls.get(p.call_id);
+        if (call) {
+          attachResult(call.tool, p.output);
+          call.group.answered = true;
+        } else if (pending && !id(p.call_id)) pending.answered = true;
+        return;
+      }
+      if ((type === 'function_call' || type === 'custom_tool_call') && id(p.name)) {
+        const callId = id(p.call_id) || id(p.id);
+        if (callId && calls.has(callId)) {
+          result.duplicates++;
+          return;
+        }
+        // Parallel calls share one completion. An intervening result starts a new round.
+        if (known) pending = known;
+        else if (!pending || pending.answered || pending.row.usage ||
+                 (responseId && pending.id && pending.id !== responseId)) {
+          pending = {row:newRow(line, at)};
+        }
+        if (responseId) {
+          pending.id = responseId;
+          responses.set(responseId, pending);
+        }
+        const tool = {name:p.name, args:argsOf(p.arguments ?? p.input)};
+        if (callId) calls.set(callId, {tool,group:pending});
+        pending.row.tools.push(tool);
+        return;
+      }
+
+      let usage;
+      const snapshot = type === 'token_count';
+      if (snapshot) {
+        if (!object(p.info)) return; // Rate-limit-only event.
+        const raw = p.info.total_token_usage;
+        const current = usageOf(raw);
+        const amount = Number.isSafeInteger(raw?.total_tokens) ? raw.total_tokens : null;
+        const repeated = total && (current ? same(current, total.current) :
+          amount !== null && amount === total.amount);
+        usage = usageOf(p.info.last_token_usage) || delta(current, total?.current);
+        if (current || amount !== null) total = {current, amount};
+        if (repeated && (!responseId || known?.row.usage)) {
+          result.duplicates++;
+          return;
+        }
+      } else if (type === 'token_usage_record' || type === 'raw_response_completed') {
+        if (p.guardian) return; // Independent review, not the pending tool request.
+        usage = usageOf(p.usage ?? p.token_usage);
+      } else return;
+
+      if (!usage) return;
+      // Newer Codex versions persist exact IDs as well as legacy cumulative telemetry.
+      // Match a mirror only across sources; two distinct responses may cost the same.
+      let group = known;
+      if (!group && !pending && prior && prior.snapshot !== snapshot && same(usage, prior.row.usage) &&
+          (!responseId || !prior.id)) {
+        group = prior;
+      }
+      if (!group && pending && (!responseId || !pending.id || responseId === pending.id)) group = pending;
+      if (!group) group = {row:newRow(line, at)};
+      if (group.row.usage) result.duplicates++;
+      if (!group.row.usage || !snapshot) group.row.usage = usage;
+      group.row.at ??= at;
+      if (responseId) {
+        group.id = responseId;
+        responses.set(responseId, group);
+      }
+      if (group === pending) pending = null;
+      group.snapshot = snapshot;
+      prior = group;
+    }
+
+    let line = 0;
+    for (const raw of text.split('\n')) {
+      line++;
+      const value = raw.trim();
+      if (!value) continue;
+      let entry;
+      try { entry = JSON.parse(value); }
+      catch { result.invalid++; boundary(); continue; }
+      if (!object(entry)) { result.invalid++; boundary(); continue; }
+      const at = timestamp(entry.timestamp);
+      if (entry.type === 'assistant' && object(entry.message)) {
+        if (result.source === 'unknown') result.source = 'claude';
+        claude(entry, line, at);
+      } else if (entry.type === 'user') {
+        const content = entry.message?.content;
+        if (!Array.isArray(content)) boundary();
+        else for (const block of content) {
+          if (block?.type === 'tool_result') attachResult(claudeCalls.get(block.tool_use_id), block.content);
+          else boundary();
+        }
+      } else if (['session_meta','event_msg','response_item','token_usage_record',
+        'turn_context','compacted'].includes(entry.type)) {
+        if (result.source === 'unknown') result.source = 'codex';
+        codex(entry, line, at);
+      }
+    }
+    return result;
+  }
+
+  root.WaitParser = {parse};
+  if (typeof module !== 'undefined' && module.exports) module.exports = root.WaitParser;
+})(globalThis);
+
+// Only the allowlisted labels and numeric observations below cross the report boundary.
+(function (root) {
+  'use strict';
+
+  function probe(tool) {
+    const name = tool.name.replace(/^(?:functions|tools|collaboration)\./,'');
+    const a = tool.args || {};
+    let kind, target;
+    if (name === 'write_stdin' && (a.chars === '' || a.chars === undefined) && a.session_id != null) {
+      kind = 'terminal'; target = a.session_id;
+    } else if (['wait_agent','wait','wait_for_agent','wait_for_task'].includes(name)) {
+      const id = a.ids ?? a.agent_ids ?? a.targets ?? a.id ?? a.cell_id ?? a.task_id ?? a.agent_id;
+      if (id == null && name !== 'wait_agent') return null;
+      kind = 'agent'; target = [name,id];
+    } else if (name === 'list_agents') {
+      kind = 'agents'; target = a.path_prefix ?? '';
+    } else if (name === 'TaskOutput' && a.task_id != null) {
+      kind = 'task'; target = a.task_id;
+    } else if (name === 'Sleep' || name === 'sleep') {
+      kind = 'sleep'; target = a.duration ?? a.seconds ?? '';
+    } else if (['exec_command','shell_command','Bash','shell'].includes(name)) {
+      let cmd = a.cmd ?? a.command;
+      if (Array.isArray(cmd) && cmd.length === 3 && /^(?:\/bin\/)?(?:ba|z)?sh$/.test(cmd[0]) &&
+          /^-l?c$/.test(cmd[1])) cmd = cmd[2];
+      if (typeof cmd !== 'string' || cmd.length > 2048) return null;
+      cmd = cmd.trim();
+      // Deliberately reject compound commands, pipes, redirections and expansions.
+      if (/[;&|<>\n\r$\\\x60()]/.test(cmd)) return null;
+      if (/^(?:\/bin\/)?date(?:\s+-u)?(?:\s+['"]?\+[%a-zA-Z0-9 :./_-]+['"]?)?$/.test(cmd)) kind = 'clock';
+      else if (/^(?:\/bin\/)?sleep\s+\d+(?:\.\d+)?[smh]?$/.test(cmd)) kind = 'sleep';
+      else if (/^(?:true|:|echo\s+['"]?(?:w|wait|waiting|\.)['"]?)$/.test(cmd)) kind = 'noop';
+      else if (/^gh\s+run\s+view\s+\d+(?:\s+--json\s+(?:status|conclusion|updatedAt)(?:,(?:status|conclusion|updatedAt))*)?$/.test(cmd) ||
+               /^gh\s+pr\s+checks(?:\s+\d+)?$/.test(cmd)) kind = 'ci';
+      else if (/^nvidia-smi(?:\s+(?:--query-gpu=[\w.,-]+|--format=csv(?:,noheader|,nounits)*|-L|-q|-i\s+\d+))*$/.test(cmd)) kind = 'gpu';
+      else if (/^ps\s+-p\s+\d+(?:\s+-o\s+[\w=,]+)?$/.test(cmd)) kind = 'process';
+      else return null;
+      target = [a.workdir ?? a.cwd ?? '',cmd];
+    } else return null;
+    return {kind, key:JSON.stringify([kind,target]), result:tool.result};
+  }
+
+  // Only compare complete, directly logged text for the exact same probe.
+  function observe(row) {
+    const matches = row.tools.map(probe);
+    const probes = matches.filter(Boolean);
+    if (!probes.length) return {kind:'work'};
+    if (probes.length !== matches.length) return {kind:'mixed'};
+    const sorted = probes.map(p => p.key).sort();
+    const kinds = new Set(probes.map(p => p.kind));
+    const result = probes.length === 1 && typeof probes[0].result === 'string' ?
+      probes[0].result : null;
+    return {kind:kinds.size === 1 ? probes[0].kind : 'multiple', key:JSON.stringify(sorted), result};
+  }
+
+  // Intern local values so re-running the thresholds needs no transcript content.
+  function prepare(parsed) {
+    const classes = new Map();
+    function intern(value) {
+      if (!classes.has(value)) classes.set(value,classes.size+1);
+      return classes.get(value);
+    }
+    const rows = parsed.rows.map(({line,at,usage,breakBefore,tools})=>{
+      const check = observe({tools});
+      if (check.key) check.key = intern(check.key);
+      if (check.result != null) check.result = intern(check.result);
+      return {line,at,usage,breakBefore,check};
+    });
+    return {source:parsed.source,duplicates:parsed.duplicates,invalid:parsed.invalid,rows};
+  }
+
+  const sums = () => ({measured:0, cached:0, otherInput:0, output:0, tokens:0});
+  function add(a, u) {
+    if (!u) return;
+    a.measured++;
+    a.cached += u.cached;
+    a.otherInput += u.input - u.cached;
+    a.output += u.output;
+    a.tokens += u.input + u.output;
+  }
+
+  function audit(parsed, min = 3, gap = 90) {
+    if (!Number.isInteger(min) || min < 2 || min > 1000 ||
+        !Number.isInteger(gap) || gap < 1 || gap > 86400) throw new Error('Invalid thresholds');
+    const report = {
+      source:parsed.source, min, gap, responses:parsed.rows.length, invalid:parsed.invalid,
+      duplicates:parsed.duplicates, all:sums(), flagged:sums(), mixed:0, probes:0,
+      missingTime:0, repeated:0, comparable:0, same:0, groups:[], timeline:[]
+    };
+    let streak = null, previous = null;
+    function finish() {
+      if (!streak || streak.count < min) return;
+      const g = streak;
+      g.span = (g.end - g.start) / 1000;
+      delete g.start;
+      delete g.end;
+      report.groups.push(g);
+      for (const k of Object.keys(report.flagged)) report.flagged[k] += g.usage[k];
+      report.repeated += g.count;
+      report.comparable += g.comparable;
+      report.same += g.same;
+      for (let j = g.first - 1; j < g.last; j++) report.timeline[j] = 'repeat';
+    }
+    parsed.rows.forEach((row, i) => {
+      const p = row.check ?? observe(row);
+      const candidate = !!p.key;
+      report.timeline.push(candidate ? 'single' : p.kind);
+      if (p.kind === 'mixed') report.mixed++;
+      add(report.all,row.usage);
+      if (candidate) report.probes++;
+      if (candidate && row.at == null) report.missingTime++;
+      const continuous = !row.breakBefore && streak && candidate && p.key === previous.key && row.at != null &&
+        row.at >= streak.end && row.at - streak.end <= gap * 1000;
+      if (!continuous) {
+        finish();
+        streak = null;
+        if (candidate && row.at != null) {
+          streak = {kind:p.kind, first:i+1, from:row.line, start:row.at, count:0,
+            same:0, comparable:0, usage:sums()};
+        }
+      }
+      if (streak) {
+        if (continuous && p.result != null && previous.result != null) {
+          streak.comparable++;
+          if (p.result === previous.result) streak.same++;
+        }
+        streak.last = i+1;
+        streak.to = row.line;
+        streak.count++;
+        streak.end = row.at;
+        add(streak.usage,row.usage);
+      }
+      previous = p;
+    });
+    finish();
+    return report;
+  }
+
+  const names = {clock:'Clock check',sleep:'Sleep',noop:'No-op',terminal:'Terminal poll',
+    agent:'Agent wait',agents:'Agent list',task:'Task output',ci:'CI status',
+    gpu:'GPU status',process:'Process status',multiple:'Multiple probes'};
+  const tips = {
+    ci:'Run gh run watch RUN_ID --exit-status once in a terminal. Ask the agent to resume on completion.',
+    terminal:'Use one bounded, longer terminal wait or a completion notification. Avoid repeated short reads.',
+    task:'Wait for the background task notification. Recheck only on a deadline or state change.',
+    agent:'Use one bounded agent wait. Resume when a worker finishes or needs input.',
+    agents:'Use a worker completion signal instead of repeatedly listing the same agents.',
+    gpu:'Use an external scheduler or a bounded local monitor and notify the agent when the GPU is ready.',
+    process:'Have the parent process wait for its child and emit one completion event.',
+    default:'Have the task signal completion. Avoid issuing clock checks or sleeps on each model response.'
+  };
+  const tip = kind => tips[kind] || tips.default;
+  function markdown(r) {
+    const u = r.flagged;
+    const lines = ['# WaitTax · ' + (r.source === 'claude' ? 'Claude Code' : 'Codex'),
+      '',r.repeated+' of '+r.responses+' responses in '+r.groups.length+' repeated polling sequence'+(r.groups.length === 1 ? '.' : 's.'),
+      'Rule — at least '+r.min+' consecutive matching responses, gaps up to '+r.gap+'s.',
+      'Mixed responses excluded — '+r.mixed+'. Missing probe timestamps — '+r.missingTime+'.',
+      'Merged records — '+r.duplicates+'. Invalid lines skipped — '+r.invalid+'.',
+      '', '## Logged token counts',
+      '', '| Scope | Measured responses | Cache read | Other input | Output | Total |',
+      '| --- | ---: | ---: | ---: | ---: | ---: |',
+      ...[['Repeated',u,r.repeated],['All',r.all,r.responses]].map(([label,s,n]) =>
+        '| '+[label,s.measured+'/'+n,...['cached','otherInput','output','tokens'].map(k=>s.measured?s[k]:'n/a')].join(' | ')+' |'),
+      '', 'These are associated tokens. They do not establish cost, quota impact or avoidable work.'];
+    if (r.groups.length) {
+      lines.push('', '## Evidence', '', '| Check | Lines | Responses | Span (s) | Equal / compared replies | Tokens |',
+        '| --- | --- | ---: | ---: | --- | ---: |');
+      for (const g of r.groups) lines.push('| '+[names[g.kind],g.from+'–'+g.to,g.count,g.span,
+        g.comparable?g.same+'/'+g.comparable:'n/a',g.usage.measured?g.usage.tokens:'n/a'].join(' | ')+' |');
+      lines.push('', '## Try next', '', ...[...new Set(r.groups.map(g=>tip(g.kind)))].map(t=>'- '+t));
+    }
+    return lines.join('\n')+'\n';
+  }
+  root.WaitTax = {audit, markdown, names, tip, prepare};
+  if (typeof module !== 'undefined' && module.exports) module.exports = root.WaitTax;
+})(globalThis);
+
+// Two fully synthetic sessions. Both the CLI and the page feed them through the real parser.
+(function (root) {
+  'use strict';
+  root.WaitDemo = function demo(source = 'codex') {
+    const records = [];
+    const time = seconds => new Date(1700000000000 + seconds * 1000).toISOString();
+    if (source === 'claude') {
+      for (let i=0; i<107; i++) {
+        const timestamp = time(i * 1.9);
+        const check = i >= 2 && i < 105;
+        const id = 'c' + i;
+        records.push({timestamp, type:'assistant',message:{id:'m'+i, role:'assistant',
+          content:[{type:'tool_use',id,name:'Bash',input:{command:check ? "date '+%H:%M:%S'" : 'make test'}}],
+          usage:{input_tokens:check?90:1400,cache_creation_input_tokens:200,cache_read_input_tokens:12000+i*100,output_tokens:check?10:400}}});
+        records.push({timestamp,type:'user',message:{role:'user',content:[{
+          type:'tool_result',tool_use_id:id,content:check?timestamp:'ok'}]}});
+      }
+    } else {
+      for (let i=0; i<36; i++) {
+        const timestamp = time(i * 6);
+        const ci = i >= 5 && i <= 16;
+        const tty = i >= 24 && i <= 29;
+        const mixed = i === 18;
+        function call(name, args, suffix='') {
+          records.push({timestamp,type:'response_item',payload:{type:'function_call',name,
+            call_id:'call'+i+suffix,arguments:JSON.stringify(args)}});
+        }
+        if (tty) call('write_stdin',{session_id:123,chars:'',yield_time_ms:5000});
+        else call('exec_command',{cmd:ci?'gh run view 42 --json status': mixed?'date':'make test'});
+        if (mixed) call('exec_command',{cmd:'make check'},'b');
+        const usage = {input_tokens:ci||tty?50000:60000,cached_input_tokens:ci||tty?49500:38000,
+          output_tokens:ci||tty?20:1000};
+        records.push({timestamp,type:'token_usage_record',payload:{response_id:'r'+i,usage}});
+        records.push({timestamp,type:'response_item',payload:{type:'function_call_output',
+          call_id:'call'+i,output:ci?(i===16?'completed':'in_progress'):tty?'':'ok'}});
+      }
+    }
+    return records.map(entry=>JSON.stringify(entry)).join('\n')+'\n';
+  };
+})(globalThis);
+
+(function () {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const put = (id, value) => { $(id).textContent = value; };
+  const params = new URLSearchParams(location.search);
+  let zh = params.get('lang') === 'zh' || (!params.has('lang') && navigator.language.startsWith('zh'));
+  let mode = params.get('case') === 'clock' ? 'claude' : 'codex';
+  let local = null, report, limit = 10, loadId = 0;
+  const t = (en,cn)=>zh?cn:en;
+  const fmt = n => n.toLocaleString('en-US');
+  const categories = {clock:'查询时间',sleep:'休眠',noop:'占位命令',terminal:'终端轮询',
+    agent:'等待智能体',agents:'查看智能体',task:'查看后台任务',ci:'检查 CI 状态',
+    gpu:'查询 GPU',process:'查询进程',multiple:'多项检查'};
+  const suggestions = {
+    ci:'在终端运行一次 gh run watch RUN_ID --exit-status，等 CI 结束再让智能体继续。',
+    terminal:'可尝试一次有时限的长等待，或在进程完成后通知智能体，减少短间隔空读。',
+    task:'让后台任务在结束时通知智能体，超时或状态变化后再检查。',
+    agent:'用一次有时限的等待，让子智能体在完成时或需要干预时通知主线程。',
+    agents:'等子智能体报告完成状态，减少反复查询列表。',
+    gpu:'让调度器或有时限的本地监控脚本检查 GPU，就绪时再通知智能体。',
+    process:'让父进程等待子进程退出，结束时再发出一次通知。',
+    default:'让任务在结束时发出通知，避免模型每轮都查时间或执行休眠命令。'
+  };
+  function labels() {
+    document.documentElement.lang = zh ? 'zh-CN':'en';
+    put('language',t('中文','English'));
+    $('headline').innerHTML = t('Did your agent get stuck <em>waiting?</em>','你的智能体，<em>在反复等待吗？</em>');
+    put('deck',t('Find repeated checks in Codex and Claude Code logs. See the tokens behind each loop.','从 Codex 和 Claude Code 日志找出反复检查的片段，查看每段关联的 token 用量。'));
+    put('pick',t('↑  Open a session log','↑  打开会话日志'));
+    put('drop',t('or drop a .jsonl or .gz file here · 64 MiB','或拖入 .jsonl 或 .gz 文件 · 上限 64 MiB'));
+    put('codex',t('Codex demo','Codex 示例')); put('claude',t('Claude Code demo','Claude Code 示例'));
+    put('local',t('My session','我的会话'));
+    put('minimum',t('Min. repeats','最少连续次数'));put('interval',t('Max. gap','最大间隔'));
+    put('label',t('Response timeline','响应时间线'));put('findings',t('Polling sequences','重复检查片段'));
+    put('receipt',t('Token receipt','用量清单'));put('units',t('tokens in repeated checks','重复检查关联的 token'));
+    put('save',t('Download report ↓','下载报告 ↓'));put('copy',t('Copy Markdown','复制 Markdown'));
+    put('how',t('How detection works and where to find a log','识别规则和日志文件位置'));
+    put('rules',t('A sequence needs consecutive responses with the same supported checks and target. Other tools, broken lines and missing timestamps interrupt it. The span runs from the first check to the last. Equal replies compare exact logged text on adjacent single-tool checks. A match can be useful work.','连续响应须只含相同的受支持检查，且目标一致。其他工具、损坏行或缺失时间会中断计数。跨度为首次和末次检查的时间差。只对相邻、单工具且结果可读的响应做文本精确比较。命中并不代表没有价值。'));
+    put('locate',t('Choose one completed session under ~/.codex/sessions/ or ~/.claude/projects/. Use the CLI for .jsonl.zst. Logs can contain secrets. Never post them.','从 ~/.codex/sessions/ 或 ~/.claude/projects/ 选择单个已结束会话。.jsonl.zst 请使用命令行分析。原始日志可能包含敏感信息，请勿公开。'));
+    put('privacy',t('Local processing · No log uploads · No tracking','仅在本机处理 · 日志不上传 · 无跟踪'));
+    put('reset',t('Clear session & reset','清除会话并重置'));
+    put('more',t('Show more ↓','查看更多 ↓'));
+  }
+  function render() {
+    labels();
+    const r = report = WaitTax.audit(mode === 'local' ? local : WaitParser.parse(WaitDemo(mode)),+$('min').value,+$('gap').value);
+    for (const id of ['codex','claude','local']) $(id).setAttribute('aria-pressed',mode===id);
+    $('local').hidden = !local;
+    put('tag',(r.source === 'codex'?'Codex':'Claude Code')+' / '+(mode==='local'?t('Local','本地'):t('Synthetic','合成数据')));
+    $('metric').innerHTML = '<b>'+fmt(r.repeated)+'</b> '+t('of '+fmt(r.responses)+' responses',' / '+fmt(r.responses)+' 次响应命中');
+    const ratio = r.all.tokens && r.flagged.measured ? (100*r.flagged.tokens/r.all.tokens).toFixed(1)+'%' : null;
+    put('caption',r.repeated ? t(r.groups.length+' polling sequence'+(r.groups.length===1?'':'s')+'. '+(ratio?ratio+' of logged tokens.':'Token data incomplete.'),'共 '+r.groups.length+' 段连续检查。'+(ratio?'占已记录 token 的 '+ratio+'。':'用量数据不完整。')) :
+      t('No repeated checks matched this rule.','当前规则未发现反复检查。'));
+    const colors = ['repeat','mixed','single','work'];
+    const legends = zh ? ['连续检查','混合操作','其他检查','其他响应'] : ['Repeated','Mixed','Other checks','Other responses'];
+    const chart = $('timeline');
+    chart.replaceChildren();
+    const bins = Math.min(r.responses,120);
+    for (let i=0; i<bins; i++) {
+      const a = Math.floor(i*r.responses/bins), b = Math.floor((i+1)*r.responses/bins);
+      const states = r.timeline.slice(a,b);
+      const idx = colors.findIndex(c=>states.includes(c));
+      const bar = document.createElement('i');
+      bar.className = colors[idx]; bar.title = '#'+(a+1)+(b>a+1?'–'+b:'')+' · '+legends[idx];
+      chart.append(bar);
+    }
+    chart.setAttribute('aria-label',$('metric').textContent);
+    put('end',fmt(r.responses));
+    $('legend').innerHTML = colors.map((c,i)=>'<span><i class="'+c+'"></i>'+legends[i]+'</span>').join('');
+    put('counter',t('Mixed excluded','已排除混合响应')+' · '+r.mixed);
+    put('stats',t('Merged records','合并记录')+' '+r.duplicates+' · '+t('Invalid lines','损坏行')+' '+r.invalid+' · '+
+      t('Checks missing time','检查缺少时间')+' '+r.missingTime+' · '+t('Usage coverage','用量覆盖')+' '+r.all.measured+'/'+r.responses+
+      (bins<r.responses?t('. Each bar groups several responses, with repeated checks shown first.','。每柱聚合多个响应，优先显示连续检查。'):''));
+    put('status',r.invalid || r.missingTime || r.all.measured<r.responses ?
+      t('Partial evidence. ','数据不完整。')+$('stats').textContent:'');
+    const u = r.flagged;
+    put('total',u.measured || !r.repeated ? fmt(u.tokens) : '—');
+    const token = k => u.measured || !r.repeated ? fmt(u[k]) : '—';
+    const pairs = [[t('Cache read','缓存读取'),token('cached')],[t('Other input','其他输入'),token('otherInput')],
+      [t('Output','输出'),token('output')],[t('Measured checks','有用量记录的检查'),u.measured+' / '+r.repeated],
+      [t('Same replies / pairs','相同结果 / 可比较对数'),r.comparable ? r.same+' / '+r.comparable:'—']];
+    $('tokens').innerHTML = pairs.map(([label,value])=>'<div class="bar"><span>'+label+'</span><b>'+value+'</b></div>').join('');
+    put('explain',t('Cache reads are counted once. These totals cannot tell you the bill, quota impact or potential savings.','缓存读取只统计一次。关联用量不能直接换算成账单、订阅额度或可节省金额。'));
+    $('groups').replaceChildren();
+    if (!r.groups.length) {
+      $('groups').innerHTML = '<div class="empty">'+t('A single long wait is excluded. Check your thresholds or try another session.','单次长等待不会命中。可调整阈值或查看另一段会话。')+'</div>';
+    }
+    r.groups.slice(0,limit).forEach((g,i)=>{
+      const item = document.createElement('details');
+      item.className = 'group'; item.open = i===0;
+      const equal = g.comparable? g.same+'/'+g.comparable+t(' equal reply pairs',' 对结果相同'):t('No comparable replies','无可比较的返回文本');
+      const unit = g.usage.measured ? fmt(g.usage.tokens)+' tokens':'—';
+      item.innerHTML = '<summary><b>'+t(WaitTax.names[g.kind],categories[g.kind])+' × '+g.count+
+        '</b><span class="mono">'+g.span+'s · '+unit+'</span></summary><p>'+
+        t('Lines ','日志行 ')+g.from+'–'+g.to+' · '+equal+' · '+t('Usage ','用量覆盖 ')+g.usage.measured+'/'+g.count+'</p><p>'+
+        t(WaitTax.tip(g.kind),suggestions[g.kind]||suggestions.default)+'</p>';
+      $('groups').append(item);
+    });
+    $('more').hidden = r.groups.length <= limit;
+  }
+  function error(text) { $('error').hidden = !text; put('error',text || ''); }
+  function activate(id) {
+    loadId++; mode = id; limit=10; error(); render();
+  }
+  async function openLog(files) {
+    const id = ++loadId, file=files[0], max=64*1024*1024;
+    if (files.length!==1) return error(t('Choose one session at a time.','每次请选择一个会话。'));
+    if (/\.zst(d)?$/i.test(file.name)) return error(t('For Zstandard logs use the Node CLI linked on GitHub.','Zstandard 压缩日志请使用 GitHub 提供的 Node 命令行工具。'));
+    const large = t('Limit exceeded. Use one session up to 64 MiB and 250,000 lines.','超出上限。单个会话最多 64 MiB、25 万行。');
+    if (file.size>max) return error(large);
+    try {
+      let stream = file.stream();
+      if (/\.gz$/i.test(file.name)) stream = stream.pipeThrough(new DecompressionStream('gzip'));
+      const reader = stream.getReader(), decoder = new TextDecoder('utf-8',{fatal:true});
+      let size=0, lines=0, text='';
+      while (true) {
+        const {value,done}=await reader.read();
+        if (id!==loadId) { await reader.cancel(); return; }
+        if (done) break;
+        size+=value.length;
+        const chunk=decoder.decode(value,{stream:true});
+        lines+=chunk.split('\n').length-1;
+        if (size>max || lines>250000) { await reader.cancel(); return error(large); }
+        text+=chunk;
+      }
+      text+=decoder.decode();
+      if (lines===250000 && !text.endsWith('\n')) return error(large);
+      const parsed = WaitParser.parse(text);
+      if (!parsed.rows.length) return error(t('No supported responses. The previous view is unchanged.','未识别到支持的响应，仍显示之前的结果。'));
+      // Replace every command, handle and reply with an ephemeral equality class.
+      // Keep no raw strings while the user adjusts the thresholds.
+      local = WaitTax.prepare(parsed);
+      activate('local');
+    } catch { if (id===loadId) error(t('Cannot read this log. Choose a valid UTF-8 JSONL or gzip file.','读取失败，请选用 UTF-8 JSONL 或 gzip 文件。')); }
+  }
+  function summary() {
+    return (mode==='local'?'':'**Synthetic demo. No real user data.**\n\n')+WaitTax.markdown(report);
+  }
+  $('pick').onclick = ()=>$('file').click();
+  $('file').onchange = event=>{openLog(Array.from(event.target.files)); event.target.value='';};
+  document.addEventListener('dragover', e=>{e.preventDefault(); document.body.classList.add('drag');});
+  document.addEventListener('dragleave', e=>{if (!e.relatedTarget) document.body.classList.remove('drag');});
+  document.addEventListener('drop', e=>{e.preventDefault(); document.body.classList.remove('drag');openLog(e.dataTransfer.files);});
+  $('language').onclick = ()=>{zh=!zh; render();};
+  $('min').onchange = $('gap').onchange = ()=>{limit=10;render();};
+  $('more').onclick = ()=>{limit+=50;render();};
+  for (const id of ['codex','claude','local']) $(id).onclick=()=>activate(id);
+  $('reset').onclick=()=>{local=null; $('min').value='3'; $('gap').value='90'; activate('codex');};
+  $('save').onclick=()=>{
+    const a=document.createElement('a');
+    a.download=mode==='local'?'WaitTax.md':'WaitTax-demo.md';
+    a.href=URL.createObjectURL(new Blob([summary()],{type:'text/markdown;charset=utf-8'}));
+    a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+  };
+  $('copy').onclick=async()=>{
+    try {await navigator.clipboard.writeText(summary());put('copy',t('Copied ✓','已复制 ✓'));}
+    catch {put('copy',t('Use Download above','请使用上方的下载按钮'));}
+  };
+  render();
+})();
+</script>
+</body></html>

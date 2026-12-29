@@ -1,0 +1,109 @@
+{"timestamp":"2023-11-14T22:13:20.000Z","type":"response_item","payload":{"type":"function_call","name":"exec_command","call_id":"call0","arguments":"{\"cmd\":\"make test\"}"}}
+{"timestamp":"2023-11-14T22:13:20.000Z","type":"token_usage_record","payload":{"response_id":"r0","usage":{"input_tokens":60000,"cached_input_tokens":38000,"output_tokens":1000}}}
+{"timestamp":"2023-11-14T22:13:20.000Z","type":"response_item","payload":{"type":"function_call_output","call_id":"call0","output":"ok"}}
+{"timestamp":"2023-11-14T22:13:26.000Z","type":"response_item","payload":{"type":"function_call","name":"exec_command","call_id":"call1","arguments":"{\"cmd\":\"make test\"}"}}
+{"timestamp":"2023-11-14T22:13:26.000Z","type":"token_usage_record","payload":{"response_id":"r1","usage":{"input_tokens":60000,"cached_input_tokens":38000,"output_tokens":1000}}}
+{"timestamp":"2023-11-14T22:13:26.000Z","type":"response_item","payload":{"type":"function_call_output","call_id":"call1","output":"ok"}}
+{"timestamp":"2023-11-14T22:13:32.000Z","type":"response_item","payload":{"type":"function_call","name":"exec_command","call_id":"call2","arguments":"{\"cmd\":\"make test\"}"}}
+{"timestamp":"2023-11-14T22:13:32.000Z","type":"token_usage_record","payload":{"response_id":"r2","usage":{"input_tokens":60000,"cached_input_tokens":38000,"output_tokens":1000}}}
+{"timestamp":"2023-11-14T22:13:32.000Z","type":"response_item","payload":{"type":"function_call_output","call_id":"call2","output":"ok"}}
+{"timestamp":"2023-11-14T22:13:38.000Z","type":"response_item","payload":{"type":"function_call","name":"exec_command","call_id":"call3","arguments":"{\"cmd\":\"make test\"}"}}
+{"timestamp":"2023-11-14T22:13:38.000Z","type":"token_usage_record","payload":{"response_id":"r3","usage":{"input_tokens":60000,"cached_input_tokens":38000,"output_tokens":1000}}}
+{"timestamp":"2023-11-14T22:13:38.000Z","type":"response_item","payload":{"type":"function_call_output","call_id":"call3","output":"ok"}}
+{"timestamp":"2023-11-14T22:13:44.000Z","type":"response_item","payload":{"type":"function_call","name":"exec_command","call_id":"call4","arguments":"{\"cmd\":\"make test\"}"}}
+{"timestamp":"2023-11-14T22:13:44.000Z","type":"token_usage_record","payload":{"response_id":"r4","usage":{"input_tokens":60000,"cached_input_tokens":38000,"output_tokens":1000}}}
+{"timestamp":"2023-11-14T22:13:44.000Z","type":"response_item","payload":{"type":"function_call_output","call_id":"call4","output":"ok"}}
+{"timestamp":"2023-11-14T22:13:50.000Z","type":"response_item","payload":{"type":"function_call","name":"exec_command","call_id":"call5","arguments":"{\"cmd\":\"gh run view 42 --json status\"}"}}
+{"timestamp":"2023-11-14T22:13:50.000Z","type":"token_usage_record","payload":{"response_id":"r5","usage":{"input_tokens":50000,"cached_input_tokens":49500,"output_tokens":20}}}
+{"timestamp":"2023-11-14T22:13:50.000Z","type":"response_item","payload":{"type":"function_call_output","call_id":"call5","output":"in_progress"}}
+{"timestamp":"2023-11-14T22:13:56.000Z","type":"response_item","payload":{"type":"function_call","name":"exec_command","call_id":"call6","arguments":"{\"cmd\":\"gh run view 42 --json status\"}"}}
+{"timestamp":"2023-11-14T22:13:56.000Z","type":"token_usage_record","payload":{"response_id":"r6","usage":{"input_tokens":50000,"cached_input_tokens":49500,"output_tokens":20}}}
+{"timestamp":"2023-11-14T22:13:56.000Z","type":"response_item","payload":{"type":"function_call_output","call_id":"call6","output":"in_progress"}}
+{"timestamp":"2023-11-14T22:14:02.000Z","type":"response_item","payload":{"type":"function_call","name":"exec_command","call_id":"call7","arguments":"{\"cmd\":\"gh run view 42 --json status\"}"}}
+{"timestamp":"2023-11-14T22:14:02.000Z","type":"token_usage_record","payload":{"response_id":"r7","usage":{"input_tokens":50000,"cached_input_tokens":49500,"output_tokens":20}}}
+{"timestamp":"2023-11-14T22:14:02.000Z","type":"response_item","payload":{"type":"function_call_output","call_id":"call7","output":"in_progress"}}
+{"timestamp":"2023-11-14T22:14:08.000Z","type":"response_item","payload":{"type":"function_call","name":"exec_command","call_id":"call8","arguments":"{\"cmd\":\"gh run view 42 --json status\"}"}}
+{"timestamp":"2023-11-14T22:14:08.000Z","type":"token_usage_record","payload":{"response_id":"r8","usage":{"input_tokens":50000,"cached_input_tokens":49500,"output_tokens":20}}}
+{"timestamp":"2023-11-14T22:14:08.000Z","type":"response_item","payload":{"type":"function_call_output","call_id":"call8","output":"in_progress"}}
+{"timestamp":"2023-11-14T22:14:14.000Z","type":"response_item","payload":{"type":"function_call","name":"exec_command","call_id":"call9","arguments":"{\"cmd\":\"gh run view 42 --json status\"}"}}
+{"timestamp":"2023-11-14T22:14:14.000Z","type":"token_usage_record","payload":{"response_id":"r9","usage":{"input_tokens":50000,"cached_input_tokens":49500,"output_tokens":20}}}
+{"timestamp":"2023-11-14T22:14:14.000Z","type":"response_item","payload":{"type":"function_call_output","call_id":"call9","output":"in_progress"}}
+{"timestamp":"2023-11-14T22:14:20.000Z","type":"response_item","payload":{"type":"function_call","name":"exec_command","call_id":"call10","arguments":"{\"cmd\":\"gh run view 42 --json status\"}"}}
+{"timestamp":"2023-11-14T22:14:20.000Z","type":"token_usage_record","payload":{"response_id":"r10","usage":{"input_tokens":50000,"cached_input_tokens":49500,"output_tokens":20}}}
+{"timestamp":"2023-11-14T22:14:20.000Z","type":"response_item","payload":{"type":"function_call_output","call_id":"call10","output":"in_progress"}}
+{"timestamp":"2023-11-14T22:14:26.000Z","type":"response_item","payload":{"type":"function_call","name":"exec_command","call_id":"call11","arguments":"{\"cmd\":\"gh run view 42 --json status\"}"}}
+{"timestamp":"2023-11-14T22:14:26.000Z","type":"token_usage_record","payload":{"response_id":"r11","usage":{"input_tokens":50000,"cached_input_tokens":49500,"output_tokens":20}}}
+{"timestamp":"2023-11-14T22:14:26.000Z","type":"response_item","payload":{"type":"function_call_output","call_id":"call11","output":"in_progress"}}
+{"timestamp":"2023-11-14T22:14:32.000Z","type":"response_item","payload":{"type":"function_call","name":"exec_command","call_id":"call12","arguments":"{\"cmd\":\"gh run view 42 --json status\"}"}}
+{"timestamp":"2023-11-14T22:14:32.000Z","type":"token_usage_record","payload":{"response_id":"r12","usage":{"input_tokens":50000,"cached_input_tokens":49500,"output_tokens":20}}}
+{"timestamp":"2023-11-14T22:14:32.000Z","type":"response_item","payload":{"type":"function_call_output","call_id":"call12","output":"in_progress"}}
+{"timestamp":"2023-11-14T22:14:38.000Z","type":"response_item","payload":{"type":"function_call","name":"exec_command","call_id":"call13","arguments":"{\"cmd\":\"gh run view 42 --json status\"}"}}
+{"timestamp":"2023-11-14T22:14:38.000Z","type":"token_usage_record","payload":{"response_id":"r13","usage":{"input_tokens":50000,"cached_input_tokens":49500,"output_tokens":20}}}
+{"timestamp":"2023-11-14T22:14:38.000Z","type":"response_item","payload":{"type":"function_call_output","call_id":"call13","output":"in_progress"}}
+{"timestamp":"2023-11-14T22:14:44.000Z","type":"response_item","payload":{"type":"function_call","name":"exec_command","call_id":"call14","arguments":"{\"cmd\":\"gh run view 42 --json status\"}"}}
+{"timestamp":"2023-11-14T22:14:44.000Z","type":"token_usage_record","payload":{"response_id":"r14","usage":{"input_tokens":50000,"cached_input_tokens":49500,"output_tokens":20}}}
+{"timestamp":"2023-11-14T22:14:44.000Z","type":"response_item","payload":{"type":"function_call_output","call_id":"call14","output":"in_progress"}}
+{"timestamp":"2023-11-14T22:14:50.000Z","type":"response_item","payload":{"type":"function_call","name":"exec_command","call_id":"call15","arguments":"{\"cmd\":\"gh run view 42 --json status\"}"}}
+{"timestamp":"2023-11-14T22:14:50.000Z","type":"token_usage_record","payload":{"response_id":"r15","usage":{"input_tokens":50000,"cached_input_tokens":49500,"output_tokens":20}}}
+{"timestamp":"2023-11-14T22:14:50.000Z","type":"response_item","payload":{"type":"function_call_output","call_id":"call15","output":"in_progress"}}
+{"timestamp":"2023-11-14T22:14:56.000Z","type":"response_item","payload":{"type":"function_call","name":"exec_command","call_id":"call16","arguments":"{\"cmd\":\"gh run view 42 --json status\"}"}}
+{"timestamp":"2023-11-14T22:14:56.000Z","type":"token_usage_record","payload":{"response_id":"r16","usage":{"input_tokens":50000,"cached_input_tokens":49500,"output_tokens":20}}}
+{"timestamp":"2023-11-14T22:14:56.000Z","type":"response_item","payload":{"type":"function_call_output","call_id":"call16","output":"completed"}}
+{"timestamp":"2023-11-14T22:15:02.000Z","type":"response_item","payload":{"type":"function_call","name":"exec_command","call_id":"call17","arguments":"{\"cmd\":\"make test\"}"}}
+{"timestamp":"2023-11-14T22:15:02.000Z","type":"token_usage_record","payload":{"response_id":"r17","usage":{"input_tokens":60000,"cached_input_tokens":38000,"output_tokens":1000}}}
+{"timestamp":"2023-11-14T22:15:02.000Z","type":"response_item","payload":{"type":"function_call_output","call_id":"call17","output":"ok"}}
+{"timestamp":"2023-11-14T22:15:08.000Z","type":"response_item","payload":{"type":"function_call","name":"exec_command","call_id":"call18","arguments":"{\"cmd\":\"date\"}"}}
+{"timestamp":"2023-11-14T22:15:08.000Z","type":"response_item","payload":{"type":"function_call","name":"exec_command","call_id":"call18b","arguments":"{\"cmd\":\"make check\"}"}}
+{"timestamp":"2023-11-14T22:15:08.000Z","type":"token_usage_record","payload":{"response_id":"r18","usage":{"input_tokens":60000,"cached_input_tokens":38000,"output_tokens":1000}}}
+{"timestamp":"2023-11-14T22:15:08.000Z","type":"response_item","payload":{"type":"function_call_output","call_id":"call18","output":"ok"}}
+{"timestamp":"2023-11-14T22:15:14.000Z","type":"response_item","payload":{"type":"function_call","name":"exec_command","call_id":"call19","arguments":"{\"cmd\":\"make test\"}"}}
+{"timestamp":"2023-11-14T22:15:14.000Z","type":"token_usage_record","payload":{"response_id":"r19","usage":{"input_tokens":60000,"cached_input_tokens":38000,"output_tokens":1000}}}
+{"timestamp":"2023-11-14T22:15:14.000Z","type":"response_item","payload":{"type":"function_call_output","call_id":"call19","output":"ok"}}
+{"timestamp":"2023-11-14T22:15:20.000Z","type":"response_item","payload":{"type":"function_call","name":"exec_command","call_id":"call20","arguments":"{\"cmd\":\"make test\"}"}}
+{"timestamp":"2023-11-14T22:15:20.000Z","type":"token_usage_record","payload":{"response_id":"r20","usage":{"input_tokens":60000,"cached_input_tokens":38000,"output_tokens":1000}}}
+{"timestamp":"2023-11-14T22:15:20.000Z","type":"response_item","payload":{"type":"function_call_output","call_id":"call20","output":"ok"}}
+{"timestamp":"2023-11-14T22:15:26.000Z","type":"response_item","payload":{"type":"function_call","name":"exec_command","call_id":"call21","arguments":"{\"cmd\":\"make test\"}"}}
+{"timestamp":"2023-11-14T22:15:26.000Z","type":"token_usage_record","payload":{"response_id":"r21","usage":{"input_tokens":60000,"cached_input_tokens":38000,"output_tokens":1000}}}
+{"timestamp":"2023-11-14T22:15:26.000Z","type":"response_item","payload":{"type":"function_call_output","call_id":"call21","output":"ok"}}
+{"timestamp":"2023-11-14T22:15:32.000Z","type":"response_item","payload":{"type":"function_call","name":"exec_command","call_id":"call22","arguments":"{\"cmd\":\"make test\"}"}}
+{"timestamp":"2023-11-14T22:15:32.000Z","type":"token_usage_record","payload":{"response_id":"r22","usage":{"input_tokens":60000,"cached_input_tokens":38000,"output_tokens":1000}}}
+{"timestamp":"2023-11-14T22:15:32.000Z","type":"response_item","payload":{"type":"function_call_output","call_id":"call22","output":"ok"}}
+{"timestamp":"2023-11-14T22:15:38.000Z","type":"response_item","payload":{"type":"function_call","name":"exec_command","call_id":"call23","arguments":"{\"cmd\":\"make test\"}"}}
+{"timestamp":"2023-11-14T22:15:38.000Z","type":"token_usage_record","payload":{"response_id":"r23","usage":{"input_tokens":60000,"cached_input_tokens":38000,"output_tokens":1000}}}
+{"timestamp":"2023-11-14T22:15:38.000Z","type":"response_item","payload":{"type":"function_call_output","call_id":"call23","output":"ok"}}
+{"timestamp":"2023-11-14T22:15:44.000Z","type":"response_item","payload":{"type":"function_call","name":"write_stdin","call_id":"call24","arguments":"{\"session_id\":123,\"chars\":\"\",\"yield_time_ms\":5000}"}}
+{"timestamp":"2023-11-14T22:15:44.000Z","type":"token_usage_record","payload":{"response_id":"r24","usage":{"input_tokens":50000,"cached_input_tokens":49500,"output_tokens":20}}}
+{"timestamp":"2023-11-14T22:15:44.000Z","type":"response_item","payload":{"type":"function_call_output","call_id":"call24","output":""}}
+{"timestamp":"2023-11-14T22:15:50.000Z","type":"response_item","payload":{"type":"function_call","name":"write_stdin","call_id":"call25","arguments":"{\"session_id\":123,\"chars\":\"\",\"yield_time_ms\":5000}"}}
+{"timestamp":"2023-11-14T22:15:50.000Z","type":"token_usage_record","payload":{"response_id":"r25","usage":{"input_tokens":50000,"cached_input_tokens":49500,"output_tokens":20}}}
+{"timestamp":"2023-11-14T22:15:50.000Z","type":"response_item","payload":{"type":"function_call_output","call_id":"call25","output":""}}
+{"timestamp":"2023-11-14T22:15:56.000Z","type":"response_item","payload":{"type":"function_call","name":"write_stdin","call_id":"call26","arguments":"{\"session_id\":123,\"chars\":\"\",\"yield_time_ms\":5000}"}}
+{"timestamp":"2023-11-14T22:15:56.000Z","type":"token_usage_record","payload":{"response_id":"r26","usage":{"input_tokens":50000,"cached_input_tokens":49500,"output_tokens":20}}}
+{"timestamp":"2023-11-14T22:15:56.000Z","type":"response_item","payload":{"type":"function_call_output","call_id":"call26","output":""}}
+{"timestamp":"2023-11-14T22:16:02.000Z","type":"response_item","payload":{"type":"function_call","name":"write_stdin","call_id":"call27","arguments":"{\"session_id\":123,\"chars\":\"\",\"yield_time_ms\":5000}"}}
+{"timestamp":"2023-11-14T22:16:02.000Z","type":"token_usage_record","payload":{"response_id":"r27","usage":{"input_tokens":50000,"cached_input_tokens":49500,"output_tokens":20}}}
+{"timestamp":"2023-11-14T22:16:02.000Z","type":"response_item","payload":{"type":"function_call_output","call_id":"call27","output":""}}
+{"timestamp":"2023-11-14T22:16:08.000Z","type":"response_item","payload":{"type":"function_call","name":"write_stdin","call_id":"call28","arguments":"{\"session_id\":123,\"chars\":\"\",\"yield_time_ms\":5000}"}}
+{"timestamp":"2023-11-14T22:16:08.000Z","type":"token_usage_record","payload":{"response_id":"r28","usage":{"input_tokens":50000,"cached_input_tokens":49500,"output_tokens":20}}}
+{"timestamp":"2023-11-14T22:16:08.000Z","type":"response_item","payload":{"type":"function_call_output","call_id":"call28","output":""}}
+{"timestamp":"2023-11-14T22:16:14.000Z","type":"response_item","payload":{"type":"function_call","name":"write_stdin","call_id":"call29","arguments":"{\"session_id\":123,\"chars\":\"\",\"yield_time_ms\":5000}"}}
+{"timestamp":"2023-11-14T22:16:14.000Z","type":"token_usage_record","payload":{"response_id":"r29","usage":{"input_tokens":50000,"cached_input_tokens":49500,"output_tokens":20}}}
+{"timestamp":"2023-11-14T22:16:14.000Z","type":"response_item","payload":{"type":"function_call_output","call_id":"call29","output":""}}
+{"timestamp":"2023-11-14T22:16:20.000Z","type":"response_item","payload":{"type":"function_call","name":"exec_command","call_id":"call30","arguments":"{\"cmd\":\"make test\"}"}}
+{"timestamp":"2023-11-14T22:16:20.000Z","type":"token_usage_record","payload":{"response_id":"r30","usage":{"input_tokens":60000,"cached_input_tokens":38000,"output_tokens":1000}}}
+{"timestamp":"2023-11-14T22:16:20.000Z","type":"response_item","payload":{"type":"function_call_output","call_id":"call30","output":"ok"}}
+{"timestamp":"2023-11-14T22:16:26.000Z","type":"response_item","payload":{"type":"function_call","name":"exec_command","call_id":"call31","arguments":"{\"cmd\":\"make test\"}"}}
+{"timestamp":"2023-11-14T22:16:26.000Z","type":"token_usage_record","payload":{"response_id":"r31","usage":{"input_tokens":60000,"cached_input_tokens":38000,"output_tokens":1000}}}
+{"timestamp":"2023-11-14T22:16:26.000Z","type":"response_item","payload":{"type":"function_call_output","call_id":"call31","output":"ok"}}
+{"timestamp":"2023-11-14T22:16:32.000Z","type":"response_item","payload":{"type":"function_call","name":"exec_command","call_id":"call32","arguments":"{\"cmd\":\"make test\"}"}}
+{"timestamp":"2023-11-14T22:16:32.000Z","type":"token_usage_record","payload":{"response_id":"r32","usage":{"input_tokens":60000,"cached_input_tokens":38000,"output_tokens":1000}}}
+{"timestamp":"2023-11-14T22:16:32.000Z","type":"response_item","payload":{"type":"function_call_output","call_id":"call32","output":"ok"}}
+{"timestamp":"2023-11-14T22:16:38.000Z","type":"response_item","payload":{"type":"function_call","name":"exec_command","call_id":"call33","arguments":"{\"cmd\":\"make test\"}"}}
+{"timestamp":"2023-11-14T22:16:38.000Z","type":"token_usage_record","payload":{"response_id":"r33","usage":{"input_tokens":60000,"cached_input_tokens":38000,"output_tokens":1000}}}
+{"timestamp":"2023-11-14T22:16:38.000Z","type":"response_item","payload":{"type":"function_call_output","call_id":"call33","output":"ok"}}
+{"timestamp":"2023-11-14T22:16:44.000Z","type":"response_item","payload":{"type":"function_call","name":"exec_command","call_id":"call34","arguments":"{\"cmd\":\"make test\"}"}}
+{"timestamp":"2023-11-14T22:16:44.000Z","type":"token_usage_record","payload":{"response_id":"r34","usage":{"input_tokens":60000,"cached_input_tokens":38000,"output_tokens":1000}}}
+{"timestamp":"2023-11-14T22:16:44.000Z","type":"response_item","payload":{"type":"function_call_output","call_id":"call34","output":"ok"}}
+{"timestamp":"2023-11-14T22:16:50.000Z","type":"response_item","payload":{"type":"function_call","name":"exec_command","call_id":"call35","arguments":"{\"cmd\":\"make test\"}"}}
+{"timestamp":"2023-11-14T22:16:50.000Z","type":"token_usage_record","payload":{"response_id":"r35","usage":{"input_tokens":60000,"cached_input_tokens":38000,"output_tokens":1000}}}
+{"timestamp":"2023-11-14T22:16:50.000Z","type":"response_item","payload":{"type":"function_call_output","call_id":"call35","output":"ok"}}
