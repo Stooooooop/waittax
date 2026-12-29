@@ -1,14 +1,10 @@
 name: Publish WaitTax
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths: ['package.json']
 permissions:
   contents: read
 jobs:
   browser:
-    if: github.event_name == 'workflow_dispatch' || github.event.head_commit.message == 'Release WaitTax 1.0.2 with independent demo settings and verified quick starts'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
