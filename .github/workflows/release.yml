@@ -10,18 +10,18 @@ jobs:
   browser:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v6
         with:
           node-version: 22
       - run: npm test
-      - name: Test offline in Chrome
+      - name: Check offline downloads and both live examples in Chrome
         run: |
           npm install --prefix "$RUNNER_TEMP/smoke" --no-audit --no-fund --ignore-scripts playwright-core@1.56.1
           NODE_PATH="$RUNNER_TEMP/smoke/node_modules" node tests/browser.cjs
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: screenshots
           path: WaitTax*.png
@@ -32,10 +32,10 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           persist-credentials: false
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v7
         with:
           name: screenshots
       - name: Package single-file downloads
