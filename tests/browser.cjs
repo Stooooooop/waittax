@@ -28,11 +28,26 @@ const {gzipSync} = require('node:zlib');
     assert.equal(await text('#metric b'),'103');
     const fixture = fs.readFileSync('examples/codex.jsonl','utf8');
     const input = fixture.replaceAll('in_progress','SYNTHETIC_PRIVATE_REPLY');
+    await css('#min').selectOption('20');
+    await css('#file').setInputFiles({name:'sample.jsonl',mimeType:'application/octet-stream',buffer:Buffer.from(fixture)});
+    await css('#local[aria-pressed=true]').waitFor({timeout:5000});
+    assert.equal(await css('#min').inputValue(),'3');
+    assert.equal(await css('#gap').inputValue(),'90');
+    assert.equal(await text('#metric b'),'18');
+    assert.match(await text('#tag'),/synthetic/i);
+    await css('#gap').selectOption('15');
+    await css('#codex').click();
+    assert.equal(await css('#gap').inputValue(),'5');
+    assert.equal(await css('#min').inputValue(),'20');
+    await css('#local').click();
+    assert.equal(await css('#gap').inputValue(),'15');
     await css('#reset').click();
     for (const zipped of [false,true]) {
       await css('#file').setInputFiles({name:zipped?'private.jsonl.gz':'private.jsonl',
         mimeType:'application/octet-stream',buffer:zipped?gzipSync(input):Buffer.from(input)});
       await css('#local[aria-pressed=true]').waitFor({timeout:5000});
+      assert.equal(await css('#gap').inputValue(),'90');
+      assert.match(await text('#tag'),/local/i);
       assert.equal(await text('#metric b'),'18');
       assert.doesNotMatch(await text('body'),/SYNTHETIC_PRIVATE_REPLY|private.jsonl/);
       const [dl]=await Promise.all([page.waitForEvent('download',{timeout:5000}),css('#save').click()]);

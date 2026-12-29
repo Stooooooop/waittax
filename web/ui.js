@@ -6,6 +6,11 @@
   let zh = params.get('lang') === 'zh' || (!params.has('lang') && navigator.language.startsWith('zh'));
   let mode = params.get('case') === 'clock' ? 'claude' : 'codex';
   let local = null, report, limit = 10, loadId = 0, importState = 'ready';
+  // Experiments in the demos should never change how a local session is scored.
+  const defaults = () => ({min:'3', gap:'90'});
+  const thresholds = {demo:defaults(), local:defaults()};
+  const scope = () => mode === 'local' ? 'local' : 'demo';
+  const isDemo = () => mode !== 'local' || local?.synthetic;
   const t = (en,cn)=>zh?cn:en;
   const fmt = n => n.toLocaleString('en-US');
   const categories = {clock:'查询时间',sleep:'休眠',noop:'占位命令',terminal:'终端轮询',
@@ -27,7 +32,7 @@
     $('headline').innerHTML = t('Did your agent get stuck <em>waiting?</em>','你的智能体，<em>在反复等待吗？</em>');
     put('deck',t('Find repeated checks in Codex and Claude Code logs. See the tokens behind each loop.','从 Codex 和 Claude Code 日志找出反复检查的片段，查看每段关联的 token 用量。'));
     showImportState(importState);
-    put('drop',t('or drop a .jsonl or .gz file here · 64 MiB','或拖入 .jsonl 或 .gz 文件 · 上限 64 MiB'));
+    put('drop',t('Local only · JSONL or gzip · 64 MiB','仅在本机处理 · JSONL 或 gzip · 上限 64 MiB'));
     put('codex',t('Codex demo','Codex 示例')); put('claude',t('Claude Code demo','Claude Code 示例'));
     put('local',t('My session','我的会话'));
     put('minimum',t('Min. repeats','最少连续次数'));put('interval',t('Max. gap','最大间隔'));
@@ -46,7 +51,7 @@
     const r = report = WaitTax.audit(mode === 'local' ? local : WaitParser.parse(WaitDemo(mode)),+$('min').value,+$('gap').value);
     for (const id of ['codex','claude','local']) $(id).setAttribute('aria-pressed',mode===id);
     $('local').hidden = !local;
-    put('tag',(r.source === 'codex'?'Codex':'Claude Code')+' / '+(mode==='local'?t('Local','本地'):t('Synthetic','合成数据')));
+    put('tag',(r.source === 'codex'?'Codex':'Claude Code')+' / '+(isDemo()?t('Synthetic','合成数据'):t('Local','本地')));
     $('metric').innerHTML = '<b>'+fmt(r.repeated)+'</b> '+t('of '+fmt(r.responses)+' responses',' / '+fmt(r.responses)+' 次响应命中');
     const ratio = r.all.tokens && r.flagged.measured ? (100*r.flagged.tokens/r.all.tokens).toFixed(1)+'%' : null;
     put('caption',r.repeated ? t(r.groups.length+' polling sequence'+(r.groups.length===1?'':'s')+'. '+(ratio?ratio+' of logged tokens.':'Token data incomplete.'),'共 '+r.groups.length+' 段连续检查。'+(ratio?'占已记录 token 的 '+ratio+'。':'用量数据不完整。')) :
@@ -116,7 +121,11 @@
     put('pick',state === 'loading' ? t('Reading log…','正在读取日志…') : t('↑  Open a session log','↑  打开会话日志'));
   }
   function activate(id) {
-    loadId++; mode = id; limit=10; importState='ready'; render();
+    loadId++; mode = id; limit=10; importState='ready';
+    const values = thresholds[scope()];
+    $('min').value = values.min;
+    $('gap').value = values.gap;
+    render();
   }
   async function openLog(files) {
     const id = ++loadId, file=files[0], max=64*1024*1024;
@@ -146,11 +155,12 @@
       // Replace every command, handle and reply with an ephemeral equality class.
       // Keep no raw strings while the user adjusts the thresholds.
       local = WaitTax.prepare(parsed);
+      local.synthetic = WaitDemo.matches(text,parsed.source);
       activate('local');
     } catch { if (id===loadId) showImportState('invalid'); }
   }
   function summary() {
-    return (mode==='local'?'':'**Synthetic demo. No real user data.**\n\n')+WaitTax.markdown(report);
+    return (isDemo()?'**Synthetic demo. No real user data.**\n\n':'')+WaitTax.markdown(report);
   }
   $('pick').onclick = ()=>$('file').click();
   $('file').onchange = event=>{openLog(Array.from(event.target.files)); event.target.value='';};
@@ -158,13 +168,16 @@
   document.addEventListener('dragleave', e=>{if (!e.relatedTarget) document.body.classList.remove('drag');});
   document.addEventListener('drop', e=>{e.preventDefault(); document.body.classList.remove('drag');openLog(e.dataTransfer.files);});
   $('language').onclick = ()=>{zh=!zh; render();};
-  $('min').onchange = $('gap').onchange = ()=>{limit=10;render();};
+  $('min').onchange = $('gap').onchange = ()=>{
+    thresholds[scope()] = {min:$('min').value,gap:$('gap').value};
+    limit=10; render();
+  };
   $('more').onclick = ()=>{limit+=50;render();};
   for (const id of ['codex','claude','local']) $(id).onclick=()=>activate(id);
-  $('reset').onclick=()=>{local=null; $('min').value='3'; $('gap').value='90'; activate('codex');};
+  $('reset').onclick=()=>{local=null; thresholds.demo=defaults(); thresholds.local=defaults(); activate('codex');};
   $('save').onclick=()=>{
     const a=document.createElement('a');
-    a.download=mode==='local'?'WaitTax.md':'WaitTax-demo.md';
+    a.download=isDemo()?'WaitTax-demo.md':'WaitTax.md';
     a.href=URL.createObjectURL(new Blob([summary()],{type:'text/markdown;charset=utf-8'}));
     a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),5000);
   };

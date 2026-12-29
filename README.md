@@ -1,10 +1,10 @@
+# WaitTax · Did your coding agent get stuck waiting?
+
+**[Try the demo without a log](https://stooooooop.github.io/waittax/?lang=en)** · [简体中文](README.zh-CN.md) · [Offline HTML](https://github.com/Stooooooop/waittax/releases/latest/download/WaitTax.html) · [CLI](#command-line) · [Agent skill](#agent-skill) · [MIT](LICENSE)
+
+WaitTax finds repeated checks in **Codex and Claude Code** logs. It shows where the loop started, whether replies changed and how many tokens the model processed. The web app runs locally with no upload, account or API key.
+
 [![WaitTax · An anxious stopwatch runs on a treadmill as a receipt unrolls](docs/assets/cover.jpg)](https://stooooooop.github.io/waittax/?lang=en)
-
-# Did your coding agent get stuck waiting?
-
-**WaitTax finds repeated status checks in Codex and Claude Code session logs.** See which responses only checked on a task, how often the reply stayed the same, and how much context the model processed. Runs locally with no install, account or API key.
-
-[**Try the live demo**](https://stooooooop.github.io/waittax/?lang=en) · [简体中文](README.zh-CN.md) · [Offline HTML](https://github.com/Stooooooop/waittax/releases/latest/download/WaitTax.html) · [CLI](#command-line) · [Skill ZIP](https://github.com/Stooooooop/waittax/releases/latest/download/waittax-skill.zip) · [Releases](https://github.com/Stooooooop/waittax/releases/latest) · [MIT](LICENSE)
 
 ## Try it in 20 seconds
 
@@ -32,34 +32,36 @@ Pick **one completed session**. In Finder press ⌘⇧G and enter a folder below
 | Codex | `~/.codex/sessions/YYYY/MM/DD/` | A rollout ending in `.jsonl`, or use the CLI for `.jsonl.zst` |
 | Claude Code | `~/.claude/projects/` | Open the project folder and choose a session `.jsonl` |
 
-Open the web app, select **Open a session log** or drop one file. Set minimum repeats and maximum time between checks. Expand a sequence to see the first and last response lines, observed span and a suggested change. **Download report** saves a Markdown summary.
+Open the web app, select **Open a session log** or drop one file. Your first import starts at 3 checks and a 90-second gap. Adjust either setting without changing the demos. Expand a sequence to see the first and last response lines, observed span and a suggested change. **Download report** saves a Markdown summary.
 
 For sensitive projects, [download the single HTML file](https://github.com/Stooooooop/waittax/releases/latest/download/WaitTax.html) and open it offline. The app has no analytics, external assets or network requests for analysis. A page visit still reaches the hosting service. Logs may contain credentials. **Never post a raw log.** Review even the summary before sharing it. It contains counts, client type, durations, categories and line numbers, with no paths, IDs, commands, timestamps, prompts or outputs.
 
 ## Command line
 
-Use Node.js 22.15+ with no package install. [Download waittax.js](https://github.com/Stooooooop/waittax/releases/latest/download/waittax.js) and run `node waittax.js --demo` from that directory. Or use Git to get both example sessions.
+Use Node.js 22.15 or later. No packages to install. [Download waittax.js](https://github.com/Stooooooop/waittax/releases/latest/download/waittax.js), open a terminal in the download folder and try either demo.
 
 ```sh
-git clone https://github.com/Stooooooop/waittax.git
-cd waittax
-node skills/waittax/waittax.js --demo
-node skills/waittax/waittax.js examples/claude.jsonl --json
+node waittax.js --demo
+node waittax.js --demo-claude --json
 ```
 
-Replace the example path below with your own session. Quote paths containing spaces.
+You should see **18 of 36** in the first report and **103** repeated checks in the second. To analyze a real log, replace the quoted path with the path to one completed session. This also works for compressed Codex logs.
 
 ```sh
-node skills/waittax/waittax.js "examples/codex.jsonl" --min 3 --gap 90 > report.md
+node waittax.js "/path/to/rollout.jsonl.zst" --min 3 --gap 90 > report.md
 ```
+
+Already cloned the repository? From the repo root use `node skills/waittax/waittax.js --demo` and the same options.
 
 The [standalone CLI](skills/waittax/waittax.js) uses CommonJS. In a project with `"type": "module"`, rename the downloaded file to `waittax.cjs` and run `node waittax.cjs --demo`. It accepts one JSONL, gzip, Zstandard file or stdin (`-`). Use `--fail-on-loop` to return exit code 3 on a match. Success returns 0 and input errors return 2. Use `--help` for options. Limit per session is 64 MiB compressed and decoded, and 250,000 lines. The browser accepts JSONL and gzip.
 
 ## Agent skill
 
-[Download the skill](https://github.com/Stooooooop/waittax/releases/latest/download/waittax-skill.zip) and unzip it, or copy the entire [skills/waittax](skills/waittax) directory including both files to `~/.agents/skills/waittax/` for Codex or `~/.claude/skills/waittax/` for Claude Code. Restart the client, then ask it to use WaitTax on a specific session file. The skill asks the agent to read just the CLI summary. If you prefer to keep even the summary out of your model context, use the offline app directly.
+1. [Download the skill ZIP](https://github.com/Stooooooop/waittax/releases/latest/download/waittax-skill.zip). It already contains a `waittax/` folder. Extract it into `~/.agents/skills/` for Codex or `~/.claude/skills/` for Claude Code. Alternatively, copy [the folder from this repo](skills/waittax) into that directory.
+2. Check that `waittax/SKILL.md` and `waittax/waittax.js` are side by side under the skills directory. Restart your client.
+3. Ask **“Run the WaitTax demo. How many responses were repeated checks, and how many were mixed?”** Expect 18 repeated and 1 mixed, with no access to your logs.
 
-For a quick installation check, ask the agent to **“Run the WaitTax demo and explain why one response was excluded.”** The demo should report 18 of 36 repeated checks and one mixed response. It never opens a real log.
+For a real session, specify the exact file to audit. The skill asks the agent to read only the CLI summary. Use the offline page if you want to keep even that summary out of model context.
 
 ## What counts?
 

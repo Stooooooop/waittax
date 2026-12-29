@@ -1,6 +1,6 @@
 {
   "name": "waittax",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "private": true,
   "description": "Spot repeated polling in Codex and Claude Code session logs.",
   "license": "MIT",

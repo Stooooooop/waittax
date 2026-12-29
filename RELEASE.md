@@ -8,6 +8,12 @@ Spot repeated checks in a Codex or Claude Code session, inspect associated token
 
 Please keep raw session logs private. [Detection rules and limits](https://github.com/Stooooooop/waittax#what-counts) · [中文使用说明](https://github.com/Stooooooop/waittax/blob/main/README.zh-CN.md)
 
+### Changes in 1.0.2
+
+- Demo thresholds stay separate from local logs. Your first import starts at 3 checks with a maximum gap of 90 seconds.
+- The browser and CLI label unmodified sample files as synthetic, even when imported by hand.
+- Both quick starts now include standalone CLI commands, expected results and the exact skill directory layout.
+
 ### Changes in 1.0.1
 
 - Keep responses that also use built-in tools such as web search out of polling totals. Stop a sequence at a session change or a termination request.

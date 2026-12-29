@@ -517,6 +517,11 @@
     }
     return records.map(entry=>JSON.stringify(entry)).join('\n')+'\n';
   };
+  // Only label an imported file as synthetic if its entire content matches a
+  // shipped fixture. File names alone cannot distinguish a demo from a real log.
+  root.WaitDemo.matches = (text,source) => text.length < 128 * 1024 &&
+    (source === 'claude' || source === 'codex') &&
+    text.trim().replace(/\r\n/g,'\n') === root.WaitDemo(source).trim();
 })(globalThis);
 
 // Node-only entry point. Never echo file paths, commands, or native error messages.
@@ -668,10 +673,11 @@ No directories are scanned. Exit 0 on success, 2 on usage or input errors.
   async function run() {
     const opt = options(process.argv.slice(2));
     if (opt.help) return process.stdout.write(HELP);
-    const parsed = root.WaitParser.parse(await read(opt));
+    const text = await read(opt);
+    const parsed = root.WaitParser.parse(text);
     if (!parsed.rows.length) throw new InputError('No supported Codex or Claude Code responses found.');
     const result = root.WaitTax.audit(parsed, opt.min, opt.gap);
-    const demo = opt.mode === 'codex' || opt.mode === 'claude';
+    const demo = opt.mode === 'codex' || opt.mode === 'claude' || root.WaitDemo.matches(text,parsed.source);
     if (opt.json) {
       const {timeline, ...summary} = result;
       if (demo) summary.synthetic = true;

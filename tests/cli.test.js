@@ -54,6 +54,19 @@ test('bundled CLI documents usage and labels both demos as synthetic', () => {
   }
 });
 
+test('imported samples stay labeled, while a modified log with the same name does not', t => {
+  const dir = temp(t);
+  for (const source of ['codex','claude']) {
+    const fixture = path.resolve(__dirname,'../examples',source+'.jsonl');
+    const log = fs.readFileSync(fixture,'utf8');
+    assert.match(run([fixture]), /^\*\*Synthetic demo/);
+    assert.equal(JSON.parse(run(['-','--json'],log.replaceAll('\n','\r\n'))).synthetic,true);
+    const other = path.join(dir,source+'.jsonl');
+    fs.writeFileSync(other,log.replace('make test','make all'));
+    assert.doesNotMatch(run([other]),/Synthetic demo/);
+  }
+});
+
 test('stdin, configurable thresholds, and CI exit code preserve anonymous output', () => {
   const summary = JSON.parse(run(['-', '--min', '3', '--gap', '30', '--fail-on-loop', '--json'], session, 3));
   assert.equal(summary.synthetic, undefined);
