@@ -1,0 +1,58 @@
+name: Publish WaitTax
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/release.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm test
+      - name: Test offline in Chrome
+        run: |
+          npm install --prefix "$RUNNER_TEMP/smoke" --no-audit --no-fund --ignore-scripts playwright-core@1.56.1
+          NODE_PATH="$RUNNER_TEMP/smoke/node_modules" node tests/browser.cjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: screenshots
+          path: WaitTax*.png
+  release:
+    needs: browser
+    if: github.ref == 'refs/heads/main' && github.repository == 'Stooooooop/waittax'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: screenshots
+      - name: Package single-file downloads
+        run: |
+          cp docs/index.html WaitTax.html
+          cp skills/waittax/waittax.js waittax.js
+          (cd skills && zip -q -r ../waittax-skill.zip waittax)
+          sha256sum WaitTax.html waittax.js waittax-skill.zip > SHA256SUMS.txt
+      - name: Publish versioned assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="v$(node -p 'require("./package.json").version')"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            echo "This version is already published."
+            exit 0
+          fi
+          gh release create "$tag" --target "$GITHUB_SHA" --title "WaitTax $tag · Find repeated checks" \
+            --notes-file RELEASE.md WaitTax.html waittax.js waittax-skill.zip SHA256SUMS.txt WaitTax.png WaitTax-mobile.png
+          gh release view "$tag" --json url,assets --jq '{url,files:[.assets[].name]}'
